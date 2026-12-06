@@ -1,0 +1,275 @@
+# FindIt — API Contract
+
+**Deliverable:** API Contract · 6 Desember 2026  
+**PIC:** Mahrinza — Tech Lead & Backend Lead  
+**Status:** Draft v1.0 untuk review Rizki, Nazwa, Senna. Endpoint bertanda Rencana belum tersedia.
+
+## 1. Ketentuan umum
+
+- Development base URL: `http://localhost:3000`. Frontend default: `http://localhost:5173`. Gunakan base URL konfigurasi, bukan hardcode produksi.
+- API prefix `/api`; respons data dan error berupa JSON. Foto katalog disajikan di `/uploads/items/` sebagai `image/webp`.
+- HTTP method sesuai tabel. Request JSON menggunakan `Content-Type: application/json`; request file menggunakan `multipart/form-data` dari browser `FormData` (jangan set boundary sendiri).
+- Public read tanpa token; admin write dan daftar admin menggunakan `Authorization: Bearer <access_token>`. Token demo berlaku 3600 detik. Jangan gunakan password/token contoh sebagai kredensial nyata.
+- Nama field memakai snake_case sesuai baseline. ID barang UUID string, tanggal kalender `YYYY-MM-DD`, lantai integer 1–11 atau null, kategori string nama kategori. API tidak mengekspos `created_by`, hash, data privat atau proof.
+
+## 2. Endpoint dan status implementasi
+
+| Method | Endpoint | Akses | Hasil sukses | Status |
+|---|---|---|---|---|
+| POST | `/api/auth/login` | Publik | 200 token | Aktual (demo) |
+| GET | `/api/items` | Publik | 200 daftar & pagination | Rencana |
+| GET | `/api/items/search` | Publik | 200 daftar & pagination (alias) | Rencana |
+| GET | `/api/items/:id` | Publik | 200 PublicItem | Aktual; aturan arsip rencana |
+| POST | `/api/items` | Admin | 201 PublicItem | Aktual |
+| PATCH | `/api/items/:id` | Admin | 200 PublicItem | Rencana |
+| DELETE | `/api/items/:id` | Admin | 200 PublicItem berstatus ARCHIVED | Rencana |
+| GET | `/api/admin/items` | Admin | 200 daftar & pagination, termasuk arsip | Rencana |
+| GET | `/api/categories` | Publik | 200 daftar kategori | Usulan pendukung |
+| GET | `/uploads/items/:filename` | Publik | 200 image/webp | Aktual |
+
+Pendaftaran route `/api/items/search` harus sebelum `/api/items/:id`. Tidak ada endpoint dashboard statistik khusus yang wajib pada MVP; total per status dapat dibaca dari metadata daftar admin dengan filter status. Login menggunakan akun demo sampai model users disepakati. Fitur import, report lost, claim dan notifikasi di luar kontrak MVP ini.
+
+## 3. Struktur data bersama
+
+```ts
+// Aktual pada backend/src/item.ts; tipe kontrak untuk frontend
+export interface PublicItem {
+  id: string;              // UUID
+  name: string;
+  category: string;        // nama kategori, bukan category_id
+  description: string;     // string kosong bila tidak diisi
+  found_location: string;
+  floor: number | null;
+  found_at: string;        // YYYY-MM-DD
+  status: string;          // baseline; enum target di bawah
+  image_url: string;       // path relatif, bukan URL frontend
+}
+
+// Rencana (list/search/admin list)
+export interface ItemListResponse {
+  data: PublicItem[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;         // total hasil setelah filter, sebelum limit
+    total_pages: number;   // ceil(total / limit), 0 jika tidak ada hasil
+  };
+}
+
+export interface ApiError { error: string }
+```
+
+Contoh satu objek barang (dummy, UUID valid secara format):
+
+```json
+{
+  "id": "4a80af55-553b-4485-a1bd-7ea2d5da521b",
+  "name": "Tumbler hitam",
+  "category": "Botol minum",
+  "description": "Botol minum hitam",
+  "found_location": "Koridor Tower 2",
+  "floor": 7,
+  "found_at": "2026-12-01",
+  "status": "AVAILABLE",
+  "image_url": "/uploads/items/3f4a7da2-9006-4ce3-972d-b2c71b56a0cf.webp"
+}
+```
+
+Data di atas disebut `PublicItem` dalam contoh berikut. URL dummy bukan file aktual yang dapat diakses. UI menggunakan fallback gambar saat request gagal.
+
+### Status barang
+
+| Nilai | Arti | Cakupan |
+|---|---|---|
+| AVAILABLE | Barang tersedia | Default aktual; MVP |
+| RETURNED | Barang sudah diambil | Rencana MVP |
+| ARCHIVED | Barang diarsipkan | Rencana MVP |
+| CLAIM_PENDING | Klaim diperiksa | Tambahan ketika claim tersedia |
+| APPROVED_FOR_PICKUP | Klaim disetujui | Tambahan ketika claim tersedia |
+
+Usulan MVP: hanya AVAILABLE, RETURNED, ARCHIVED. Status klaim dikelola terpisah. Schema aktual memakai text tanpa CHECK enum; constraint final dibahas dengan Rizki. Arsip tidak muncul pada public list/detail setelah implementasi; foto katalog yang sudah dipublikasikan bukan foto privat dan URL lama mungkin masih bisa diakses (cache/static). Jangan mengandalkan arsip sebagai pencabutan akses foto sensitif.
+
+## 4. Login admin — aktual
+
+`POST /api/auth/login`
+
+```json
+{"username":"admin","password":"<PASSWORD_LOKAL>"}
+```
+
+200 OK:
+
+```json
+{"access_token":"<JWT>","token_type":"Bearer","expires_in":3600}
+```
+
+400 jika input salah/malformed; 401 jika kredensial salah; 429 setelah rate limit (15 percobaan gagal per 15 menit per IP). JSON dibatasi 4 KiB. Token HS256 role admin; verifikasi issuer/audience, subject, expiry dan role. UI menangani 401 dengan kembali login, logout dengan membuang token lokal; baseline belum mempunyai endpoint logout/revoke/refresh. Rotasi TOKEN_SECRET membuat token lama tidak valid setelah restart.
+
+## 5. Daftar barang, Smart Search, filter — rencana
+
+`GET /api/items` atau `GET /api/items/search` (alias identik).
+
+Semua parameter opsional. Nama kategori adalah nama yang digunakan oleh form/DB, bukan slug atau ID. Untuk kebutuhan filter lokasi dan lantai, keduanya didukung.
+
+| Parameter | Tipe | Aturan (usulan) |
+|---|---|---|
+| keyword | string | trim, kosong dianggap tidak ada; maks. 120 karakter |
+| category | string | nama kategori; exact case-insensitive, maks. 80 |
+| floor | integer | 1–11 |
+| location | string | substring lokasi case-insensitive, maks. 160 |
+| date_from | date | YYYY-MM-DD, batas awal inklusif |
+| date_to | date | YYYY-MM-DD, batas akhir inklusif, >= date_from |
+| status | string | AVAILABLE atau RETURNED pada publik; ARCHIVED khusus admin |
+| page | integer | default 1, >= 1 |
+| limit | integer | default 12, 1–100 |
+
+Perilaku query:
+
+- Keyword cocok secara case-insensitive dan partial pada name atau description. Perlakukan `%` dan `_` sebagai karakter literal, bukan wildcard yang diberikan pengguna. Gunakan parameterized SQL; query dibangun dengan kondisi opsional.
+- Jika keyword dan kategori diberikan, gabungkan dengan AND; filter lain juga AND. Tanpa keyword/kategori, tetap dapat memakai filter atau langsung seluruh katalog nonarsip. Tidak wajib ingat lantai/tanggal.
+- Urutan tanpa keyword: `found_at DESC`, `created_at DESC`, `id ASC` sebagai tie-break. Dengan keyword: usulan prioritas exact nama, prefix nama, substring nama, substring deskripsi, kemudian urutan yang sama. Sinonim bukan syarat tracker; dapat disepakati kemudian.
+- Nilai numerik/tanggal/status invalid, parameter dikenal yang duplikat, atau rentang tanggal terbalik: 400. Parameter tidak dikenal diabaikan (usulan). Field string filter kosong diperlakukan sebagai tidak ada; frontend sebaiknya tidak mengirim filter kosong.
+- Halaman di luar hasil tetap 200 dengan data kosong dan total yang sesuai, bukan 404. Frontend reset page ke 1 saat filter berubah.
+
+Contoh request:
+
+```http
+GET /api/items
+GET /api/items?keyword=tumbler
+GET /api/items?category=Botol%20minum
+GET /api/items/search?keyword=tum&category=Botol%20minum&floor=7
+GET /api/items?location=Koridor&date_from=2026-12-01&date_to=2026-12-06&status=AVAILABLE&page=1&limit=12
+```
+
+Contoh 200 OK (hasil dummy):
+
+```json
+{
+  "data": [
+    {
+      "id": "4a80af55-553b-4485-a1bd-7ea2d5da521b",
+      "name": "Tumbler hitam",
+      "category": "Botol minum",
+      "description": "Botol minum hitam",
+      "found_location": "Koridor Tower 2",
+      "floor": 7,
+      "found_at": "2026-12-01",
+      "status": "AVAILABLE",
+      "image_url": "/uploads/items/3f4a7da2-9006-4ce3-972d-b2c71b56a0cf.webp"
+    }
+  ],
+  "pagination": {"page":1,"limit":12,"total":1,"total_pages":1}
+}
+```
+
+Jika kosong: `{"data":[],"pagination":{"page":1,"limit":12,"total":0,"total_pages":0}}`.
+
+`GET /api/admin/items` (rencana) menerima parameter yang sama, wajib Bearer admin, tanpa filter status mencakup arsip; `status=ARCHIVED` valid. Untuk edit barang arsip, gunakan data dari daftar admin; detail publik tidak digunakan untuk arsip. Dashboard menghitung total/available/returned dari `pagination.total` pada daftar admin dengan filter yang sesuai.
+
+`GET /api/categories` (usulan pendukung) mengembalikan `{"data":["Botol minum","Elektronik"]}` berupa nama kategori unik terurut alfabetis. Jika belum tersedia, frontend memakai daftar kategori yang disepakati dengan Rizki. Nama kategori saat ini dibuat otomatis ketika upload; penyatuan kapitalisasi/duplikasi kategori perlu keputusan skema.
+
+## 6. Detail barang — aktual
+
+`GET /api/items/:id`, misalnya `/api/items/4a80af55-553b-4485-a1bd-7ea2d5da521b`.
+
+200: objek `PublicItem` langsung (bukan `{data: ...}`). 404 bila ID tidak valid atau tidak ditemukan. Rencana setelah arsip: 404 juga untuk barang ARCHIVED. Baseline belum melakukan filter status pada detail.
+
+## 7. Tambah barang dan foto — aktual
+
+`POST /api/items` dengan header `Authorization: Bearer <JWT>` dan `multipart/form-data`.
+
+| Field | Wajib | Tipe multipart dan aturan |
+|---|---|---|
+| name | Ya | Text, trim, maks. 120 |
+| category | Ya | Text nama kategori, maks. 80 |
+| found_location | Ya | Text, maks. 160 |
+| found_at | Ya | Text, tanggal valid YYYY-MM-DD |
+| floor | Tidak | Text "1" sampai "11"; kosong/absen menjadi null |
+| description | Tidak | Text maks. 1000; kosong/absen menjadi "" |
+| photo | Ya | Tepat satu file JPEG, PNG, WebP; <=5 MiB dan <=40 MP |
+
+Jangan kirim `id`, `image_url`, `status` atau `created_by` saat create. Backend menghasilkan UUID, path foto, status AVAILABLE, serta identitas admin. Multer membatasi enam field text dan satu file. File yang isi sebenarnya rusak/format tidak valid ditolak. Response 201 berisi `PublicItem` langsung dan header `Location: /api/items/<id>`. Status lain lihat bagian error.
+
+```ts
+const data = new FormData();
+data.set('name', 'Tumbler hitam');
+data.set('category', 'Botol minum');
+data.set('found_location', 'Koridor Tower 2');
+data.set('found_at', '2026-12-01');
+data.set('floor', '7');
+data.set('description', 'Botol minum hitam');
+data.set('photo', file); // File dari input browser
+const response = await fetch(`${apiBase}/api/items`, {
+  method: 'POST',
+  headers: { Authorization: `Bearer ${token}` },
+  body: data
+});
+const result = await response.json();
+if (!response.ok) throw new Error(result.error);
+const photoSrc = new URL(result.image_url, apiBase).href;
+```
+
+Jika form tambah Senna memiliki field status, jangan kirim pada endpoint baseline; tampilkan default AVAILABLE dan gunakan edit setelah endpoint siap.
+
+## 8. Edit dan arsip — rencana
+
+`PATCH /api/items/:id`: admin Bearer, multipart/form-data, hanya field yang berubah. Boleh mengirim `name`, `category`, `found_location`, `found_at`, `floor`, `description`, `status` (AVAILABLE/RETURNED), dan `photo` opsional. Validasi sama dengan create; omitted = tidak berubah; kosong floor = null, kosong description = string kosong. Field wajib tidak boleh dikosongkan ketika dikirim. Photo tidak dikirim = foto lama tetap. Jika ada foto baru, gunakan aturan upload yang sama dan update path secara konsisten. Minimal satu field valid, tolak field yang tidak didukung; parser PATCH baru perlu mendukung tujuh field text dan satu foto (jangan pakai parser create mentah). Archive melalui DELETE, bukan PATCH status. 200 berisi `PublicItem` terbaru; 400 input invalid, 404 ID tidak ada, 409 barang arsip tidak dapat diedit, 413/415 error file.
+
+Contoh perubahan status:
+
+```ts
+const data = new FormData();
+data.set('status', 'RETURNED');
+await fetch(`${apiBase}/api/items/${id}`, {
+  method: 'PATCH', headers: { Authorization: `Bearer ${token}` }, body: data
+});
+```
+
+`DELETE /api/items/:id`: admin Bearer; tanpa body; soft archive menjadi ARCHIVED. Tidak menghapus baris atau foto secara permanen. 200 mengembalikan objek barang dengan status ARCHIVED. Pengulangan untuk ID yang sudah diarsipkan tetap 200 (idempoten); 404 jika ID tidak valid atau tidak ditemukan. Pemulihan arsip di luar MVP kecuali disepakati tim.
+
+## 9. Penyajian foto dan error
+
+`GET /uploads/items/<uuid-foto>.webp` — publik, 200 `image/webp`, 404 bila nama/path tidak valid atau file tidak ada. URL relatif diselesaikan terhadap origin backend (`new URL(item.image_url, apiBase).href`). Bukan origin React. File memakai cache immutable 1 hari; foto pengganti harus punya UUID baru. Bukti klaim/pickup bukan bagian endpoint publik ini.
+
+Bentuk error aktual: `{"error":"Barang tidak ditemukan."}`. UI tampilkan pesan dan gunakan HTTP status untuk menentukan aksi.
+
+| HTTP | Makna |
+|---|---|
+| 400 | Input/field/JSON tidak valid; query invalid pada endpoint rencana |
+| 401 | Login diperlukan atau token invalid/kedaluwarsa |
+| 403 | Role/subjek tidak memenuhi akses admin |
+| 404 | Resource tidak ditemukan atau ID/path invalid |
+| 409 | Konflik edit arsip (rencana) |
+| 413 | Foto >5 MiB atau JSON terlalu besar |
+| 415 | Jenis request atau format/isi gambar tidak didukung |
+| 429 | Rate limit login |
+| 500 | Kesalahan internal (tidak membocorkan detail SQL/secret) |
+
+## 10. Integrasi dan acceptance criteria
+
+| Skenario | Ekspektasi | PIC |
+|---|---|---|
+| Login benar/salah | 200 token / 401 | Mahrinza, Senna |
+| Upload valid | 201, status AVAILABLE, foto dapat dibuka | Mahrinza, Senna, Rizki |
+| Upload tanpa token, >5 MiB, gambar palsu | 401 / 413 / 415 | Mahrinza |
+| Detail ID valid/invalid | 200 / 404 | Mahrinza, Senna |
+| List tanpa filter | Semua barang nonarsip, pagination | Mahrinza, Rizki, Nazwa |
+| Keyword `TUM` dan `tum` | Hasil cocok sama, partial name/description | Rizki, Nazwa |
+| Kategori saja, keyword saja, kombinasi | Hasil sesuai kondisi AND | Rizki, Nazwa |
+| Filter lantai/tanggal/status, tanggal terbalik | Hasil sesuai filter; invalid 400 | Rizki, Mahrinza, Nazwa |
+| Tidak ada hasil / page di luar hasil | 200 data kosong, UI empty state | Nazwa |
+| Edit metadata tanpa foto | Foto lama tetap; DB berubah | Mahrinza, Rizki, Senna |
+| Edit dengan foto | URL baru valid dan DB konsisten | Mahrinza, Rizki, Senna |
+| Arsip | Tidak muncul di publik; admin masih melihat | Mahrinza, Rizki, Senna |
+| Restart server | Barang dan foto tetap tersedia | Mahrinza, Rizki |
+
+Empat endpoint aktual sudah memiliki koleksi Postman dan riwayat tes baseline. Skenario rencana memerlukan implementasi dan tes baru sesuai tracker; tabel bukan laporan kelulusan. Gunakan mock response di atas bila API belum siap.
+
+## 11. Keputusan yang harus disepakati tim
+
+- Rizki: schema, canonical category, enum status, FK user, query/filter, aturan foto dan archived rows.
+- Nazwa: bentuk list/pagination, nama query params, empty/loading/error state dan route publik.
+- Senna: field multipart, default status, form edit, login/token, admin list dan foto relatif.
+- Mahrinza: review kompatibilitas source, route order, validasi dan dokumentasi; update versi kontrak saat ada perubahan.
+
+Kontrak mempertahankan request/response baseline dan mendokumentasikan endpoint berikutnya secara eksplisit. Semua keputusan baru di bagian rencana adalah usulan teknis, belum dianggap persetujuan tim. Sumber: TRACKER FP PEMWEB.xlsx (Tracker, 6 Desember); PDF konsep; HANDOVER.md; `backend/src/app.ts`, `auth.ts`, `item.ts`, `photo.ts`, `store.ts`, `db/schema.sql`, koleksi Postman dan README baseline.

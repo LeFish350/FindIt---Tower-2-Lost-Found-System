@@ -1,0 +1,21 @@
+# Dependencies and build output
+node_modules/
+dist/
+build/
+coverage/
+*.tsbuildinfo
+
+# Environment, credentials and local runtime data
+.env
+.env.*
+!.env.example
+backend/data/
+backend/uploads/
+*.log
+.postman/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
