@@ -1,0 +1,148 @@
+{
+  "info": {
+    "name": "FindIt · Upload foto barang",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "username",
+      "value": "admin"
+    },
+    {
+      "key": "password",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "itemId",
+      "value": ""
+    },
+    {
+      "key": "imageUrl",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1 · Login admin",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{baseUrl}}/api/auth/login",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"username\": \"{{username}}\", \"password\": \"{{password}}\"}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 200) {",
+              "  pm.collectionVariables.set('token', pm.response.json().access_token);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2 · Tambah barang dan foto",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{token}}"
+          }
+        ],
+        "url": "{{baseUrl}}/api/items",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "name",
+              "value": "Tumbler hitam",
+              "type": "text"
+            },
+            {
+              "key": "category",
+              "value": "Botol minum",
+              "type": "text"
+            },
+            {
+              "key": "found_location",
+              "value": "Koridor Tower 2",
+              "type": "text"
+            },
+            {
+              "key": "found_at",
+              "value": "2026-12-01",
+              "type": "text"
+            },
+            {
+              "key": "floor",
+              "value": "7",
+              "type": "text"
+            },
+            {
+              "key": "photo",
+              "type": "file",
+              "src": []
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "if (pm.response.code === 201) {",
+              "  const item = pm.response.json();",
+              "  pm.collectionVariables.set('itemId', item.id);",
+              "  pm.collectionVariables.set('imageUrl', item.image_url);",
+              "}"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3 · Lihat detail barang",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}/api/items/{{itemId}}"
+      }
+    },
+    {
+      "name": "4 · Buka foto katalog",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": "{{baseUrl}}{{imageUrl}}"
+      }
+    }
+  ]
+}
