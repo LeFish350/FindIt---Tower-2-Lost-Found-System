@@ -1,7 +1,40 @@
 # Frontend FindIt
 
-Folder ini disiapkan untuk source React + TypeScript milik Nazwa dan Senna. Belum ada aplikasi React di ZIP baseline; jangan menganggap folder ini sudah runnable.
+React + TypeScript + Vite + react-router-dom. Dikerjakan Nazwa (halaman publik) dan Senna (komponen, detail, admin).
+Tipe data dan cara memanggil API mengikuti `docs/API_CONTRACT.md`.
 
-Nazwa mengerjakan layout utama, homepage, katalog, search/filter dan user flow; Senna mengerjakan komponen reusable, card/detail, admin dashboard dan form tambah/edit. Sepakati struktur dan styling bersama sebelum setup. Gunakan [API Contract](../docs/API_CONTRACT.md) untuk tipe data serta endpoint; mock data diperbolehkan sementara endpoint belum tersedia.
+## Menjalankan
 
-Rencana origin development: `http://localhost:5173`. Base URL backend: `http://localhost:3000` (gunakan konfigurasi lingkungan frontend; jangan hardcode untuk deployment). Admin password dan token secret tidak boleh berada di source/frontend environment.
+Butuh Node.js 22.12 atau lebih baru.
+
+```powershell
+cd frontend
+npm install
+npm run dev
+```
+
+Buka http://localhost:5173 (pakai `localhost`, bukan `127.0.0.1`, karena CORS backend hanya mengizinkan `http://localhost:5173`).
+Cek build: `npm run build`.
+
+## Struktur
+
+```text
+src/
+├── components/   komponen reusable (Navbar, SearchBar, ItemCard, ...)
+├── pages/        halaman (Home sementara). Publik: Nazwa. Admin: Senna (pages/admin/)
+├── services/     api.ts = pondasi komunikasi ke backend (ApiError, request, resolveImageUrl)
+├── hooks/        custom hooks
+├── types/        tipe data sesuai kontrak (PublicItem, Pagination, ItemQuery, ...)
+├── styles/       global.css (warna tema bersama ada di :root)
+├── App.tsx       daftar route
+└── main.tsx      titik masuk
+```
+
+## Konfigurasi
+
+Salin `.env.example` menjadi `.env` bila perlu. `VITE_API_URL` = alamat backend (default `http://localhost:3000`).
+`VITE_USE_MOCK` hanya dipakai bila ada data contoh (belum ada di kerangka ini).
+
+## Aturan kerja
+
+Cabang fitur per orang (`feat/...`), buka pull request ke `main`. Jangan commit `node_modules`, `dist`, atau `.env`.
