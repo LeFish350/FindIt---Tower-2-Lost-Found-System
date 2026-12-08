@@ -1,0 +1,52 @@
+/* =====================================================================
+   styles/global.css — gaya dasar + warna tema bersama (Nazwa & Senna)
+   Tema: greyish blue + abu-abu + aksen kuning. Pakai variabel ini
+   (var(--blue-700), dst.) supaya tampilan publik dan admin seragam.
+   ===================================================================== */
+:root {
+  --ink: #1f2b3a;
+  --muted: #5d6b7c;
+  --blue-900: #223348;
+  --blue-800: #2d4560;
+  --blue-700: #3d5a80; /* biru utama */
+  --blue-600: #52719a;
+  --blue-300: #a9bbd1;
+  --blue-200: #cfdae8;
+  --blue-100: #e4ebf3;
+  --blue-50: #f1f5f9; /* latar halaman */
+  --line: #d9e0e8;
+  --yellow-500: #f2b90d; /* aksen */
+  --yellow-400: #f6c93d;
+  --yellow-100: #fdf1c9;
+  --yellow-800: #6b5000;
+  --radius: 14px;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  font-family:
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    Roboto,
+    "Helvetica Neue",
+    sans-serif;
+  color: var(--ink);
+  background: var(--blue-50);
+  line-height: 1.55;
+}
+a {
+  color: var(--blue-700);
+}
+:focus-visible {
+  outline: 3px solid var(--yellow-500);
+  outline-offset: 2px;
+}
+.container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 1.5rem 1.1rem;
+}
