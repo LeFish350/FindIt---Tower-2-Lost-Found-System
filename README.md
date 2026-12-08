@@ -11,7 +11,7 @@ Repository ini melanjutkan backend upload yang telah diuji sebelumnya; bukan sca
 | Anggota | Peran |
 |---|---|
 | Mahrinza | Tech Lead & Backend Lead — arsitektur, kontrak API, integrasi, code review |
-| Rizki | Database & Backend Developer — schema, query, integrasi PostgreSQL |
+| Rifki | Database & Backend Developer — schema, query, integrasi PostgreSQL |
 | Nazwa | Frontend Lead — homepage, katalog, pencarian, filter dan user flow |
 | Senna | Frontend Developer — card/detail, admin UI, form dan testing |
 
