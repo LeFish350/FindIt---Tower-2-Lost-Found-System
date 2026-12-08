@@ -1,6 +1,6 @@
 // =====================================================================
 // data/mockItems.ts
-// Data dummy barang temuan Tower 2 ITS (2 item untuk pengujian awal).
+// Data dummy barang temuan Tower 2 ITS (3 item sesuai denah Tower 2).
 // =====================================================================
 import type { ItemListResponse, ItemQuery, PublicItem } from "../types";
 
@@ -18,6 +18,8 @@ const SYNONYM_MAP: Record<string, string[]> = {
   tumbler: ["botol minum", "botol", "flask"],
   charger: ["cas", "casan", "adaptor", "kabel data", "type-c"],
   cas: ["charger", "adaptor", "kabel"],
+  jaket: ["hoodie", "almamater", "almet", "sweater", "outer"],
+  almet: ["almamater", "jaket"],
 };
 
 export const MOCK_ITEMS: PublicItem[] = [
@@ -26,7 +28,7 @@ export const MOCK_ITEMS: PublicItem[] = [
     name: "Tumbler Corkcicle Hitam Doff 475ml",
     category: "Botol Minum",
     description: "Tumbler warna hitam polos, ada stiker kecil di bagian bawah.",
-    found_location: "Ruang Kelas T2-702",
+    found_location: "Ruang Kelas 702",
     floor: 7,
     found_at: "2026-12-07",
     status: "AVAILABLE",
@@ -41,6 +43,17 @@ export const MOCK_ITEMS: PublicItem[] = [
     floor: 5,
     found_at: "2026-12-06",
     status: "RETURNED",
+    image_url: "",
+  },
+  {
+    id: "00000000-0000-4000-8000-000000000003",
+    name: "Jaket Almamater ITS Ukuran L",
+    category: "Aksesoris & Pribadi",
+    description: "Tertinggal di kursi barisan tengah sisi kanan setelah seminar.",
+    found_location: "Auditorium Lantai 11",
+    floor: 11,
+    found_at: "2026-12-08",
+    status: "AVAILABLE",
     image_url: "",
   },
 ];

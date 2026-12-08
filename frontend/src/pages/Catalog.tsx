@@ -18,7 +18,11 @@ export default function Catalog() {
   const [keywordInput, setKeywordInput] = useState(
     searchParams.get("keyword") ?? "",
   );
-  const [debouncedKeyword, setDebouncedKeyword] = useState(keywordInput);
+  const [notesInput, setNotesInput] = useState(searchParams.get("notes") ?? "");
+  const [debouncedQuery, setDebouncedQuery] = useState({
+    keyword: keywordInput,
+    notes: notesInput,
+  });
   const [category, setCategory] = useState(searchParams.get("category") ?? "");
   const [floor, setFloor] = useState(searchParams.get("floor") ?? "");
   const [dateFrom, setDateFrom] = useState(
@@ -31,7 +35,8 @@ export default function Catalog() {
       searchParams.get("floor") ||
         searchParams.get("date_from") ||
         searchParams.get("date_to") ||
-        searchParams.get("status"),
+        searchParams.get("status") ||
+        searchParams.get("notes"),
     ),
   );
   const [page, setPage] = useState(Number(searchParams.get("page") || 1));
@@ -48,16 +53,18 @@ export default function Catalog() {
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      setDebouncedKeyword(keywordInput);
+      setDebouncedQuery({ keyword: keywordInput, notes: notesInput });
       setPage(1);
     }, 300);
     return () => clearTimeout(timer);
-  }, [keywordInput]);
+  }, [keywordInput, notesInput]);
 
   useEffect(() => {
     const nextParams = new URLSearchParams();
-    if (debouncedKeyword.trim())
-      nextParams.set("keyword", debouncedKeyword.trim());
+    if (debouncedQuery.keyword.trim())
+      nextParams.set("keyword", debouncedQuery.keyword.trim());
+    if (debouncedQuery.notes.trim())
+      nextParams.set("notes", debouncedQuery.notes.trim());
     if (category) nextParams.set("category", category);
     if (floor) nextParams.set("floor", floor);
     if (dateFrom) nextParams.set("date_from", dateFrom);
@@ -74,12 +81,19 @@ export default function Catalog() {
       return;
     }
 
+    const combinedKeyword = [
+      debouncedQuery.keyword.trim(),
+      debouncedQuery.notes.trim(),
+    ]
+      .filter(Boolean)
+      .join(" ");
+
     const controller = new AbortController();
     setLoading(true);
 
     getCatalogItems(
       {
-        keyword: debouncedKeyword.trim() || undefined,
+        keyword: combinedKeyword || undefined,
         category: category || undefined,
         floor: floor ? Number(floor) : undefined,
         date_from: dateFrom || undefined,
@@ -104,7 +118,7 @@ export default function Catalog() {
 
     return () => controller.abort();
   }, [
-    debouncedKeyword,
+    debouncedQuery,
     category,
     floor,
     dateFrom,
@@ -116,7 +130,8 @@ export default function Catalog() {
 
   function handleResetFilters() {
     setKeywordInput("");
-    setDebouncedKeyword("");
+    setNotesInput("");
+    setDebouncedQuery({ keyword: "", notes: "" });
     setCategory("");
     setFloor("");
     setDateFrom("");
@@ -126,7 +141,13 @@ export default function Catalog() {
   }
 
   const hasAnyFilter = Boolean(
-    keywordInput || category || floor || dateFrom || dateTo || status,
+    keywordInput ||
+      notesInput ||
+      category ||
+      floor ||
+      dateFrom ||
+      dateTo ||
+      status,
   );
 
   return (
@@ -138,8 +159,8 @@ export default function Catalog() {
           <div>
             <h1>Katalog Barang Temuan</h1>
             <p className="muted-text">
-              Masukkan kata kunci dan/atau kategori. Filter lantai, tanggal, dan
-              status bersifat opsional.
+              Masukkan kata kunci dan/atau kategori. Filter lantai, tanggal,
+              status, dan catatan bersifat opsional.
             </p>
           </div>
         </div>
@@ -149,7 +170,7 @@ export default function Catalog() {
             <input
               type="text"
               className="input-field"
-              placeholder="Cari nama, warna, atau deskripsi barang (mis. botol minum, charger, KTM)..."
+              placeholder="Cari nama barang (mis. tumbler, charger, almamater)..."
               value={keywordInput}
               onChange={(e) => setKeywordInput(e.target.value)}
             />
@@ -258,6 +279,20 @@ export default function Catalog() {
                   <option value="RETURNED">Sudah Diambil (RETURNED)</option>
                 </select>
               </div>
+
+              <div className="filter-group">
+                <label htmlFor="filter-notes">
+                  Catatan / Ciri Khusus (Opsional)
+                </label>
+                <input
+                  id="filter-notes"
+                  type="text"
+                  className="input-field"
+                  placeholder="Opsional: warna, stiker, ukuran, posisi kursi..."
+                  value={notesInput}
+                  onChange={(e) => setNotesInput(e.target.value)}
+                />
+              </div>
             </div>
           )}
         </section>
@@ -278,8 +313,8 @@ export default function Catalog() {
               <strong>Tidak ada barang yang cocok dengan pencarianmu.</strong>
             </p>
             <p className="muted-text">
-              Coba gunakan kata kunci yang lebih umum atau hapus filter lantai
-              dan tanggal.
+              Coba gunakan kata kunci yang lebih umum atau hapus filter lantai,
+              tanggal, dan catatan.
             </p>
             {hasAnyFilter && (
               <button
