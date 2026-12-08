@@ -7,6 +7,7 @@ import { Link, useSearchParams } from "react-router-dom";
 import ItemThumbnail from "../components/ItemThumbnail";
 import PublicNavbar from "../components/PublicNavbar";
 import { CATEGORIES } from "../data/mockItems";
+import { useDebounce } from "../hooks/useDebounce";
 import { getCatalogItems } from "../services/itemService";
 import type { Pagination, PublicItem } from "../types";
 
@@ -18,11 +19,8 @@ export default function Catalog() {
   const [keywordInput, setKeywordInput] = useState(
     searchParams.get("keyword") ?? "",
   );
-  const [notesInput, setNotesInput] = useState(searchParams.get("notes") ?? "");
-  const [debouncedQuery, setDebouncedQuery] = useState({
-    keyword: keywordInput,
-    notes: notesInput,
-  });
+  const debouncedKeyword = useDebounce(keywordInput, 500);
+
   const [category, setCategory] = useState(searchParams.get("category") ?? "");
   const [floor, setFloor] = useState(searchParams.get("floor") ?? "");
   const [dateFrom, setDateFrom] = useState(
@@ -35,8 +33,7 @@ export default function Catalog() {
       searchParams.get("floor") ||
         searchParams.get("date_from") ||
         searchParams.get("date_to") ||
-        searchParams.get("status") ||
-        searchParams.get("notes"),
+        searchParams.get("status"),
     ),
   );
   const [page, setPage] = useState(Number(searchParams.get("page") || 1));
@@ -52,19 +49,13 @@ export default function Catalog() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedQuery({ keyword: keywordInput, notes: notesInput });
-      setPage(1);
-    }, 300);
-    return () => clearTimeout(timer);
-  }, [keywordInput, notesInput]);
+    setPage(1);
+  }, [debouncedKeyword]);
 
   useEffect(() => {
     const nextParams = new URLSearchParams();
-    if (debouncedQuery.keyword.trim())
-      nextParams.set("keyword", debouncedQuery.keyword.trim());
-    if (debouncedQuery.notes.trim())
-      nextParams.set("notes", debouncedQuery.notes.trim());
+    if (debouncedKeyword.trim())
+      nextParams.set("keyword", debouncedKeyword.trim());
     if (category) nextParams.set("category", category);
     if (floor) nextParams.set("floor", floor);
     if (dateFrom) nextParams.set("date_from", dateFrom);
@@ -81,19 +72,12 @@ export default function Catalog() {
       return;
     }
 
-    const combinedKeyword = [
-      debouncedQuery.keyword.trim(),
-      debouncedQuery.notes.trim(),
-    ]
-      .filter(Boolean)
-      .join(" ");
-
     const controller = new AbortController();
     setLoading(true);
 
     getCatalogItems(
       {
-        keyword: combinedKeyword || undefined,
+        keyword: debouncedKeyword.trim() || undefined,
         category: category || undefined,
         floor: floor ? Number(floor) : undefined,
         date_from: dateFrom || undefined,
@@ -118,7 +102,7 @@ export default function Catalog() {
 
     return () => controller.abort();
   }, [
-    debouncedQuery,
+    debouncedKeyword,
     category,
     floor,
     dateFrom,
@@ -130,8 +114,6 @@ export default function Catalog() {
 
   function handleResetFilters() {
     setKeywordInput("");
-    setNotesInput("");
-    setDebouncedQuery({ keyword: "", notes: "" });
     setCategory("");
     setFloor("");
     setDateFrom("");
@@ -141,13 +123,7 @@ export default function Catalog() {
   }
 
   const hasAnyFilter = Boolean(
-    keywordInput ||
-      notesInput ||
-      category ||
-      floor ||
-      dateFrom ||
-      dateTo ||
-      status,
+    keywordInput || category || floor || dateFrom || dateTo || status,
   );
 
   return (
@@ -159,8 +135,8 @@ export default function Catalog() {
           <div>
             <h1>Katalog Barang Temuan</h1>
             <p className="muted-text">
-              Masukkan kata kunci dan/atau kategori. Filter lantai, tanggal,
-              status, dan catatan bersifat opsional.
+              Masukkan kata kunci dan/atau kategori. Filter lantai, tanggal, dan
+              status bersifat opsional.
             </p>
           </div>
         </div>
@@ -170,7 +146,7 @@ export default function Catalog() {
             <input
               type="text"
               className="input-field"
-              placeholder="Cari nama barang (mis. tumbler, charger, almamater)..."
+              placeholder="Cari nama, warna, atau ciri barang (mis. tumbler, charger, almamater)..."
               value={keywordInput}
               onChange={(e) => setKeywordInput(e.target.value)}
             />
@@ -272,26 +248,10 @@ export default function Catalog() {
                   }}
                 >
                   <option value="">Semua Status</option>
-                  <option value="AVAILABLE">Tersedia (AVAILABLE)</option>
-                  <option value="CLAIM_PENDING">
-                    Proses Klaim (CLAIM_PENDING)
-                  </option>
-                  <option value="RETURNED">Sudah Diambil (RETURNED)</option>
+                  <option value="AVAILABLE">Belum Diambil</option>
+                  <option value="CLAIM_PENDING">Proses Pengambilan</option>
+                  <option value="RETURNED">Sudah Diambil</option>
                 </select>
-              </div>
-
-              <div className="filter-group">
-                <label htmlFor="filter-notes">
-                  Catatan / Ciri Khusus (Opsional)
-                </label>
-                <input
-                  id="filter-notes"
-                  type="text"
-                  className="input-field"
-                  placeholder="Opsional: warna, stiker, ukuran, posisi kursi..."
-                  value={notesInput}
-                  onChange={(e) => setNotesInput(e.target.value)}
-                />
               </div>
             </div>
           )}
@@ -313,8 +273,8 @@ export default function Catalog() {
               <strong>Tidak ada barang yang cocok dengan pencarianmu.</strong>
             </p>
             <p className="muted-text">
-              Coba gunakan kata kunci yang lebih umum atau hapus filter lantai,
-              tanggal, dan catatan.
+              Coba gunakan kata kunci yang lebih umum atau hapus filter lantai
+              dan tanggal.
             </p>
             {hasAnyFilter && (
               <button
@@ -341,9 +301,9 @@ export default function Catalog() {
                         className={`badge-status status-${item.status.toLowerCase()}`}
                       >
                         {item.status === "AVAILABLE"
-                          ? "Tersedia"
+                          ? "Belum Diambil"
                           : item.status === "CLAIM_PENDING"
-                            ? "Proses Klaim"
+                            ? "Proses Pengambilan"
                             : "Sudah Diambil"}
                       </span>
                     </div>
