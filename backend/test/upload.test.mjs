@@ -8,6 +8,7 @@ import { scryptSync } from 'node:crypto'
 import sharp from 'sharp'
 import { createApp } from '../dist/app.js'
 import { openStore } from '../dist/store.js'
+import { resetTestDatabase } from './helpers.mjs'
 
 describe('Upload foto FindIt', () => {
   let root, store, server, base, token, photo, saved
@@ -35,6 +36,7 @@ describe('Upload foto FindIt', () => {
   }
 
   before(async () => {
+    await resetTestDatabase()
     root = await mkdtemp(join(tmpdir(), 'findit-test-'))
     process.env.DATA_DIR = join(root, 'data')
     process.env.UPLOAD_DIR = join(root, 'uploads')
