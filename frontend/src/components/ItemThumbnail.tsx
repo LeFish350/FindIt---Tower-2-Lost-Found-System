@@ -1,35 +1,39 @@
 // =====================================================================
 // components/ItemThumbnail.tsx
-// Menampilkan foto barang dengan fallback otomatis jika URL kosong/gagal.
+// Menampilkan foto barang temuan; menampilkan error state jika foto kosong/rusak.
 // =====================================================================
 import { useState } from "react";
-import { resolveImageUrl } from "../services/api";
 
 interface ItemThumbnailProps {
-  imageUrl: string;
+  imageUrl?: string;
   alt: string;
 }
 
 export default function ItemThumbnail({ imageUrl, alt }: ItemThumbnailProps) {
-  const [hasError, setHasError] = useState(false);
-  const resolved = resolveImageUrl(imageUrl);
+  const [loadError, setLoadError] = useState(false);
 
-  if (!resolved || hasError) {
+  const isMissing = !imageUrl || imageUrl.trim() === "";
+
+  if (isMissing || loadError) {
     return (
-      <div className="item-thumb">
-        <span>Foto Belum Tersedia</span>
+      <div className="item-thumbnail-error" role="alert">
+        <strong>Error Foto Barang</strong>
+        <span>
+          {isMissing
+            ? "Data tidak valid: foto barang wajib tersedia."
+            : `Gagal memuat file gambar untuk "${alt}".`}
+        </span>
       </div>
     );
   }
 
   return (
-    <div className="item-thumb">
-      <img
-        src={resolved}
-        alt={alt}
-        loading="lazy"
-        onError={() => setHasError(true)}
-      />
-    </div>
+    <img
+      src={imageUrl}
+      alt={alt}
+      className="item-thumbnail"
+      loading="lazy"
+      onError={() => setLoadError(true)}
+    />
   );
 }
