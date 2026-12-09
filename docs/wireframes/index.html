@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wireframe FindIt — Ikhtisar</title>
+  <link rel="stylesheet" href="wireframes.css" />
+</head>
+<body>
+  <input type="checkbox" id="toggle-ann" class="ann-switch" />
+
+  <header class="wf-topbar">
+    <div class="wf-topbar__brand">FindIt <span>Wireframe v1</span></div>
+    <nav class="wf-topbar__nav" aria-label="Navigasi wireframe">
+      <a href="index.html" class="is-active">Ikhtisar</a>
+      <a href="item-detail.html">Detail Barang</a>
+      <a href="admin-dashboard.html">Dashboard Admin</a>
+      <a href="admin-items.html">Kelola Barang</a>
+      <a href="admin-item-form.html">Form Barang</a>
+    </nav>
+    <label class="wf-toggle" for="toggle-ann">
+      <span class="wf-toggle__box" aria-hidden="true"></span>
+      <span class="lbl-hide">Sembunyikan anotasi</span>
+      <span class="lbl-show">Tampilkan anotasi</span>
+    </label>
+  </header>
+
+  <main class="wf-page">
+    <section class="hero">
+      <h1>Wireframe FindIt</h1>
+      <p>
+        Rancangan layar untuk <strong>halaman detail barang</strong>, <strong>dashboard admin</strong>,
+        dan <strong>pengelolaan barang</strong> (daftar + form tambah/edit). Struktur dan isi field
+        mengikuti schema database FindIt: <code>items</code>, <code>categories</code>,
+        <code>item_images</code>, <code>tags</code>/<code>item_tags</code>,
+        <code>claims</code>, dan <code>activity_logs</code>.
+      </p>
+      <div class="wf-meta">
+        <span>PIC: Senna</span>
+        <span>UI/UX Design</span>
+        <span>Prioritas: High</span>
+        <span>Versi: Draft 1 · 9 Desember 2026</span>
+        <span>Status: untuk review tim</span>
+      </div>
+    </section>
+
+    <h2 class="sec-title">Cara membaca anotasi</h2>
+    <div class="legend">
+      <span class="legend__item"><span class="legend__swatch"></span> Kolom database (mis. <code>items.name</code>)</span>
+      <span class="legend__item"><span class="legend__swatch legend__swatch--api"></span> Endpoint API</span>
+      <span class="legend__item"><span class="legend__swatch legend__swatch--ui"></span> Perilaku / validasi UI</span>
+      <span class="legend__item"><span class="legend__swatch legend__swatch--todo"></span> Rancangan / belum aktif di API</span>
+      <span class="legend__item"><span class="legend__swatch" style="border-style: solid; background: #fff;"></span> Kotak putus-putus = placeholder</span>
+    </div>
+
+    <h2 class="sec-title">Layar wireframe</h2>
+    <div class="screen-cards">
+      <a class="screen-card" href="item-detail.html">
+        <div class="mini-wire mini-wire--detail" aria-hidden="true">
+          <i class="ph"></i><i></i><i></i><i></i>
+        </div>
+        <div class="screen-card__top">
+          <span class="screen-card__num">01</span>
+          <h3>Detail Barang (publik)</h3>
+        </div>
+        <p>Halaman <code>/items/:id</code> untuk mengevaluasi satu barang sebelum klaim.</p>
+        <ul>
+          <li>Foto, nama, kategori, deskripsi</li>
+          <li>Lokasi, lantai, tanggal, status</li>
+          <li>CTA klaim + varian state &amp; login</li>
+        </ul>
+      </a>
+
+      <a class="screen-card" href="admin-dashboard.html">
+        <div class="mini-wire mini-wire--dash" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="screen-card__top">
+          <span class="screen-card__num">02</span>
+          <h3>Dashboard Admin</h3>
+        </div>
+        <p>Ringkasan operasional: angka kunci, barang terbaru, klaim, dan aktivitas.</p>
+        <ul>
+          <li>5 kartu statistik</li>
+          <li>Tabel barang terbaru</li>
+          <li>Klaim menunggu + activity log</li>
+        </ul>
+      </a>
+
+      <a class="screen-card" href="admin-items.html">
+        <div class="mini-wire mini-wire--table" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="screen-card__top">
+          <span class="screen-card__num">03</span>
+          <h3>Kelola Barang (tabel)</h3>
+        </div>
+        <p>Halaman <code>/admin/items</code>: cari, filter, edit, dan arsipkan data.</p>
+        <ul>
+          <li>Filter keyword/kategori/lantai/status</li>
+          <li>Kolom sesuai <code>PublicItem</code></li>
+          <li>Aksi edit &amp; arsip (soft delete)</li>
+        </ul>
+      </a>
+
+      <a class="screen-card" href="admin-item-form.html">
+        <div class="mini-wire mini-wire--form" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="screen-card__top">
+          <span class="screen-card__num">04</span>
+          <h3>Form Tambah / Edit Barang</h3>
+        </div>
+        <p>Form pengelolaan barang dengan field yang dipetakan 1:1 ke database.</p>
+        <ul>
+          <li>Upload foto + preview kartu</li>
+          <li>Field wajib, validasi, status</li>
+          <li>Mode tambah vs mode edit</li>
+        </ul>
+      </a>
+    </div>
+
+    <h2 class="sec-title">Pemetaan database → layar</h2>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Tabel / kolom</th>
+            <th>Dipakai di</th>
+            <th>Catatan tampilan</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><code>items.id</code></td>
+            <td>Detail, tabel admin, mode edit</td>
+            <td>UUID; tidak diedit pengguna, ditampilkan sebagai referensi.</td>
+          </tr>
+          <tr>
+            <td><code>items.name</code></td>
+            <td>Detail, dashboard, tabel, form</td>
+            <td>Wajib, maks. 120 karakter.</td>
+          </tr>
+          <tr>
+            <td><code>items.description</code></td>
+            <td>Detail, form, pratinjau</td>
+            <td>Opsional, maks. 1000 karakter; fallback teks bila kosong.</td>
+          </tr>
+          <tr>
+            <td><code>items.category_id</code> → <code>categories.name</code></td>
+            <td>Detail, dashboard, tabel, form</td>
+            <td>API mengirim <em>nama</em> kategori, bukan id.</td>
+          </tr>
+          <tr>
+            <td><code>items.found_location</code></td>
+            <td>Detail, dashboard, tabel, form</td>
+            <td>Wajib, maks. 160 karakter.</td>
+          </tr>
+          <tr>
+            <td><code>items.floor</code></td>
+            <td>Detail, tabel, form</td>
+            <td>Integer 1–11 atau <code>null</code> → “Tidak dicatat”.</td>
+          </tr>
+          <tr>
+            <td><code>items.found_at</code></td>
+            <td>Detail, dashboard, tabel, form</td>
+            <td>Tanggal <code>YYYY-MM-DD</code>, tampil format Indonesia.</td>
+          </tr>
+          <tr>
+            <td><code>items.status</code></td>
+            <td>Detail, dashboard, tabel, form edit</td>
+            <td>AVAILABLE, CLAIM_PENDING, APPROVED_FOR_PICKUP, RETURNED, ARCHIVED.</td>
+          </tr>
+          <tr>
+            <td><code>items.created_by</code>, <code>created_at</code>, <code>updated_at</code></td>
+            <td>Form mode edit (khusus admin)</td>
+            <td>Read-only; belum diekspos <code>PublicItem</code> — perlu field/endpoint admin.</td>
+          </tr>
+          <tr>
+            <td><code>item_images.image_url</code></td>
+            <td>Detail, dashboard, tabel, form</td>
+            <td>Satu foto per barang; WebP; URL relatif.</td>
+          </tr>
+          <tr>
+            <td><code>tags.name</code>, <code>item_tags</code> <span class="ann ann--todo">belum di API</span></td>
+            <td>Pencarian (bukan kolom tampil)</td>
+            <td>Alias pencarian dipakai query; belum ada di <code>PublicItem</code>/form.</td>
+          </tr>
+          <tr>
+            <td><code>claims.*</code> <span class="ann ann--todo">endpoint belum ada</span></td>
+            <td>Dashboard (klaim), CTA klaim</td>
+            <td>Tabel sudah ada; status PENDING/NEED_INFO/APPROVED/REJECTED.</td>
+          </tr>
+          <tr>
+            <td><code>activity_logs.*</code> <span class="ann ann--todo">endpoint baca belum ada</span></td>
+            <td>Dashboard (aktivitas terbaru)</td>
+            <td>Backend menulis log saat create/update/arsip/import.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="sec-title">Catatan penting</h2>
+    <div class="note note--warn">
+      <h3>Selaras dengan schema yang ada, bukan menebak</h3>
+      <ul>
+        <li>
+          Schema aktual (<code>backend/db/schema.sql</code>) memuat <code>categories</code>,
+          <code>items</code>, <code>item_images</code>, <code>tags</code>/<code>item_tags</code>,
+          <code>claims</code>, dan <code>activity_logs</code>. Tidak ada tabel
+          <code>lost_reports</code>, jadi kartu “laporan kehilangan” tidak dipakai.
+        </li>
+        <li>
+          Panel klaim dan aktivitas diberi tanda <span class="ann ann--todo">endpoint belum ada</span>:
+          tabelnya sudah ada, tetapi belum ada endpoint klaim maupun endpoint baca log.
+        </li>
+        <li>
+          Kolom <code>items.color</code> ada di dokumen konsep §11.1, tetapi belum ada di schema
+          maupun API. Karena itu tidak dimasukkan ke form sampai disepakati dengan Rifki.
+        </li>
+        <li>
+          Status barang pada form tambah dikunci <strong>AVAILABLE</strong> (kontrak API §7).
+          Pada mode edit hanya <strong>AVAILABLE ↔ RETURNED</strong> yang diizinkan;
+          <code>CLAIM_PENDING</code> dan <code>APPROVED_FOR_PICKUP</code> dikelola alur klaim.
+        </li>
+        <li>
+          Route <code>PATCH /api/items/:id</code> belum didaftarkan di <code>backend/src/app.ts</code>
+          meskipun logika <code>store.update</code> sudah ada. Form mode edit menunggu route ini.
+        </li>
+        <li>
+          Detail publik tidak menampilkan <code>created_by</code>, <code>created_at</code>,
+          <code>updated_at</code>, data pemohon, maupun <code>proof_description</code>.
+        </li>
+      </ul>
+    </div>
+
+    <footer class="wf-foot">
+      <span>FindIt — Tower 2 Lost &amp; Found System · Wireframe UI/UX · Senna</span>
+      <span>Sumber: dokumen konsep §10–11, <code>docs/API_CONTRACT.md</code>, <code>backend/db/schema.sql</code></span>
+    </footer>
+  </main>
+</body>
+</html>
