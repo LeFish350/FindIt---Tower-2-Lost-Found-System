@@ -1,27 +1,37 @@
 // =====================================================================
 // components/ItemThumbnail.tsx
-// Menampilkan foto barang temuan; menampilkan error state jika foto kosong/rusak.
+// Menampilkan foto barang temuan (resolve URL backend via api.ts)
+// serta placeholder netral jika barang lama belum memiliki foto.
 // =====================================================================
 import { useState } from "react";
+import { resolveImageUrl } from "../services/api";
 
 interface ItemThumbnailProps {
-  imageUrl?: string;
+  imageUrl?: string | null;
   alt: string;
 }
 
 export default function ItemThumbnail({ imageUrl, alt }: ItemThumbnailProps) {
   const [loadError, setLoadError] = useState(false);
 
-  const isMissing = !imageUrl || imageUrl.trim() === "";
+  const resolvedSrc = resolveImageUrl(imageUrl);
+  const isMissing = !resolvedSrc;
 
   if (isMissing || loadError) {
     return (
-      <div className="item-thumbnail-error" role="alert">
-        <strong>Error Foto Barang</strong>
+      <div
+        className="item-thumbnail-placeholder"
+        role="img"
+        aria-label={`Foto belum tersedia untuk ${alt}`}
+      >
+        <span className="placeholder-icon" aria-hidden="true">
+          [ NO IMAGE ]
+        </span>
+        <strong>Foto Belum Tersedia</strong>
         <span>
           {isMissing
-            ? "Data tidak valid: foto barang wajib tersedia."
-            : `Gagal memuat file gambar untuk "${alt}".`}
+            ? "Arsip barang belum dilengkapi dokumentasi foto."
+            : `Gambar untuk "${alt}" tidak dapat dimuat.`}
         </span>
       </div>
     );
@@ -29,7 +39,7 @@ export default function ItemThumbnail({ imageUrl, alt }: ItemThumbnailProps) {
 
   return (
     <img
-      src={imageUrl}
+      src={resolvedSrc}
       alt={alt}
       className="item-thumbnail"
       loading="lazy"
