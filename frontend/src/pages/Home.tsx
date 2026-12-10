@@ -7,28 +7,39 @@ import { Link, useNavigate } from "react-router-dom";
 import ItemThumbnail from "../components/ItemThumbnail";
 import PublicNavbar from "../components/PublicNavbar";
 import { CATEGORIES } from "../data/mockItems";
-import { getCatalogItems } from "../services/itemService";
+import { getCatalogItems, getCategories } from "../services/itemService";
 import type { PublicItem } from "../types";
 
 export default function Home() {
   const navigate = useNavigate();
   const [quickKeyword, setQuickKeyword] = useState("");
+  const [categories, setCategories] = useState<string[]>(CATEGORIES);
   const [recentItems, setRecentItems] = useState<PublicItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   useEffect(() => {
+    const controller = new AbortController();
+    getCategories(controller.signal).then((list) => {
+      setCategories(list);
+    });
+    return () => controller.abort();
+  }, []);
+
+  useEffect(() => {
+    const controller = new AbortController();
     let isMounted = true;
 
     async function loadRecent() {
       setIsLoading(true);
       setErrorMsg(null);
       try {
-        const res = await getCatalogItems({ page: 1, limit: 3 });
+        const res = await getCatalogItems({ page: 1, limit: 3 }, controller.signal);
         if (isMounted) {
           setRecentItems(res.data);
         }
       } catch (err) {
+        if ((err as Error).name === "AbortError") return;
         if (isMounted) {
           setErrorMsg(
             err instanceof Error
@@ -46,6 +57,7 @@ export default function Home() {
     loadRecent();
     return () => {
       isMounted = false;
+      controller.abort();
     };
   }, []);
 
@@ -98,7 +110,7 @@ export default function Home() {
           </div>
 
           <div className="category-chips">
-            {CATEGORIES.map((cat) => (
+            {categories.map((cat) => (
               <Link
                 key={cat}
                 to={`/items?category=${encodeURIComponent(cat)}`}
