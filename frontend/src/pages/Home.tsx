@@ -149,9 +149,7 @@ export default function Home() {
                       >
                         {item.status === "AVAILABLE"
                           ? "Belum Diambil"
-                          : item.status === "CLAIM_PENDING"
-                            ? "Proses Pengambilan"
-                            : "Sudah Diambil"}
+                          : "Sudah Diambil"}
                       </span>
                     </div>
 

@@ -260,8 +260,7 @@ export default function Catalog() {
                   }}
                 >
                   <option value="">Semua Status</option>
-                  <option value="AVAILABLE">Tersedia</option>
-                  <option value="CLAIM_PENDING">Proses Klaim</option>
+                  <option value="AVAILABLE">Belum Diambil</option>
                   <option value="RETURNED">Sudah Diambil</option>
                 </select>
               </div>
@@ -316,10 +315,8 @@ export default function Catalog() {
                         className={`badge-status status-${item.status.toLowerCase()}`}
                       >
                         {item.status === "AVAILABLE"
-                          ? "Tersedia"
-                          : item.status === "CLAIM_PENDING"
-                            ? "Proses Klaim"
-                            : "Sudah Diambil"}
+                          ? "Belum Diambil"
+                          : "Sudah Diambil"}
                       </span>
                     </div>
 
