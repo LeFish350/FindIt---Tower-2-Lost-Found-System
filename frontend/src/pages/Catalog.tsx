@@ -1,6 +1,7 @@
 // =====================================================================
 // pages/Catalog.tsx
-// Halaman Katalog Barang (/items) dengan Smart Search & Filter Opsional.
+// Halaman Katalog Barang (/items) dengan Smart Search (debounce 500ms)
+// dan filter opsional lantai, rentang tanggal, serta status.
 // =====================================================================
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
@@ -17,26 +18,30 @@ export default function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [keywordInput, setKeywordInput] = useState(
-    searchParams.get("keyword") ?? "",
+    searchParams.get("keyword") ?? ""
   );
   const debouncedKeyword = useDebounce(keywordInput, 500);
 
-  const [category, setCategory] = useState(searchParams.get("category") ?? "");
+  const [category, setCategory] = useState(
+    searchParams.get("category") ?? ""
+  );
   const [floor, setFloor] = useState(searchParams.get("floor") ?? "");
   const [dateFrom, setDateFrom] = useState(
-    searchParams.get("date_from") ?? "",
+    searchParams.get("date_from") ?? ""
   );
   const [dateTo, setDateTo] = useState(searchParams.get("date_to") ?? "");
   const [status, setStatus] = useState(searchParams.get("status") ?? "");
+  const [page, setPage] = useState(
+    Math.max(1, Number(searchParams.get("page") ?? "1") || 1)
+  );
   const [showAdvanced, setShowAdvanced] = useState(
     Boolean(
       searchParams.get("floor") ||
         searchParams.get("date_from") ||
         searchParams.get("date_to") ||
-        searchParams.get("status"),
-    ),
+        searchParams.get("status")
+    )
   );
-  const [page, setPage] = useState(Number(searchParams.get("page") || 1));
 
   const [items, setItems] = useState<PublicItem[]>([]);
   const [pagination, setPagination] = useState<Pagination>({
@@ -45,62 +50,23 @@ export default function Catalog() {
     total: 0,
     total_pages: 0,
   });
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  useEffect(() => {
-    setPage(1);
-  }, [debouncedKeyword]);
-
+  // Sinkronisasi state filter ke URL query string
   useEffect(() => {
     const nextParams = new URLSearchParams();
-    if (debouncedKeyword.trim())
+    if (debouncedKeyword.trim()) {
       nextParams.set("keyword", debouncedKeyword.trim());
+    }
     if (category) nextParams.set("category", category);
     if (floor) nextParams.set("floor", floor);
     if (dateFrom) nextParams.set("date_from", dateFrom);
     if (dateTo) nextParams.set("date_to", dateTo);
     if (status) nextParams.set("status", status);
     if (page > 1) nextParams.set("page", String(page));
+
     setSearchParams(nextParams, { replace: true });
-
-    if (dateFrom && dateTo && dateFrom > dateTo) {
-      setLoading(false);
-      setError(
-        "Rentang tanggal tidak valid: tanggal mulai tidak boleh melebihi tanggal akhir.",
-      );
-      return;
-    }
-
-    const controller = new AbortController();
-    setLoading(true);
-
-    getCatalogItems(
-      {
-        keyword: debouncedKeyword.trim() || undefined,
-        category: category || undefined,
-        floor: floor ? Number(floor) : undefined,
-        date_from: dateFrom || undefined,
-        date_to: dateTo || undefined,
-        status: status || undefined,
-        page,
-        limit: 6,
-      },
-      controller.signal,
-    )
-      .then((res) => {
-        setItems(res.data);
-        setPagination(res.pagination);
-        setError(null);
-      })
-      .catch((err: Error) => {
-        if (err.name !== "AbortError") {
-          setError(err.message || "Gagal memuat katalog barang.");
-        }
-      })
-      .finally(() => setLoading(false));
-
-    return () => controller.abort();
   }, [
     debouncedKeyword,
     category,
@@ -112,7 +78,50 @@ export default function Catalog() {
     setSearchParams,
   ]);
 
-  function handleResetFilters() {
+  // Ambil daftar barang sesuai filter aktif
+  useEffect(() => {
+    let isMounted = true;
+
+    async function loadItems() {
+      setIsLoading(true);
+      setErrorMsg(null);
+      try {
+        const res = await getCatalogItems({
+          keyword: debouncedKeyword.trim() || undefined,
+          category: category || undefined,
+          floor: floor ? Number(floor) : undefined,
+          date_from: dateFrom || undefined,
+          date_to: dateTo || undefined,
+          status: status || undefined,
+          page,
+          limit: 6,
+        });
+        if (isMounted) {
+          setItems(res.data);
+          setPagination(res.pagination);
+        }
+      } catch (err) {
+        if (isMounted) {
+          setErrorMsg(
+            err instanceof Error
+              ? err.message
+              : "Terjadi kesalahan saat memuat katalog barang."
+          );
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    }
+
+    loadItems();
+    return () => {
+      isMounted = false;
+    };
+  }, [debouncedKeyword, category, floor, dateFrom, dateTo, status, page]);
+
+  const handleResetFilters = () => {
     setKeywordInput("");
     setCategory("");
     setFloor("");
@@ -120,25 +129,23 @@ export default function Catalog() {
     setDateTo("");
     setStatus("");
     setPage(1);
-  }
+  };
 
-  const hasAnyFilter = Boolean(
-    keywordInput || category || floor || dateFrom || dateTo || status,
+  const hasActiveFilter = Boolean(
+    keywordInput.trim() || category || floor || dateFrom || dateTo || status
   );
 
   return (
-    <>
+    <div className="public-layout">
       <PublicNavbar />
 
       <main className="container">
         <div className="catalog-header">
-          <div>
-            <h1>Katalog Barang Temuan</h1>
-            <p className="muted-text">
-              Masukkan kata kunci dan/atau kategori. Filter lantai, tanggal, dan
-              status bersifat opsional.
-            </p>
-          </div>
+          <h1>Katalog Barang Temuan</h1>
+          <p className="muted-text">
+            Ketik nama atau ciri barang untuk mencari otomatis. Lokasi dan
+            tanggal bersifat opsional.
+          </p>
         </div>
 
         <section className="search-panel" aria-label="Pencarian dan filter">
@@ -146,9 +153,13 @@ export default function Catalog() {
             <input
               type="text"
               className="input-field"
-              placeholder="Cari nama, warna, atau ciri barang (mis. tumbler, charger, almamater)..."
+              placeholder="Cari nama barang, merek, warna, atau keterangan..."
               value={keywordInput}
-              onChange={(e) => setKeywordInput(e.target.value)}
+              onChange={(e) => {
+                setKeywordInput(e.target.value);
+                setPage(1);
+              }}
+              aria-label="Kata kunci pencarian"
             />
 
             <select
@@ -158,6 +169,7 @@ export default function Catalog() {
                 setCategory(e.target.value);
                 setPage(1);
               }}
+              aria-label="Filter kategori"
             >
               <option value="">Semua Kategori</option>
               {CATEGORIES.map((cat) => (
@@ -172,10 +184,10 @@ export default function Catalog() {
               className="btn-secondary"
               onClick={() => setShowAdvanced((prev) => !prev)}
             >
-              {showAdvanced ? "Tutup Filter" : "Filter Tambahan"}
+              {showAdvanced ? "Sembunyikan Filter" : "Filter Lanjutan"}
             </button>
 
-            {hasAnyFilter && (
+            {hasActiveFilter && (
               <button
                 type="button"
                 className="btn-ghost"
@@ -189,7 +201,7 @@ export default function Catalog() {
           {showAdvanced && (
             <div className="advanced-filters">
               <div className="filter-group">
-                <label htmlFor="filter-floor">Lantai (Tower 2)</label>
+                <label htmlFor="filter-floor">Lantai Tower 2 (Opsional)</label>
                 <select
                   id="filter-floor"
                   className="select-field"
@@ -200,9 +212,9 @@ export default function Catalog() {
                   }}
                 >
                   <option value="">Semua Lantai</option>
-                  {FLOORS.map((f) => (
-                    <option key={f} value={f}>
-                      Lantai {f}
+                  {FLOORS.map((fl) => (
+                    <option key={fl} value={fl}>
+                      Lantai {fl}
                     </option>
                   ))}
                 </select>
@@ -249,7 +261,6 @@ export default function Catalog() {
                 >
                   <option value="">Semua Status</option>
                   <option value="AVAILABLE">Belum Diambil</option>
-                  <option value="CLAIM_PENDING">Proses Pengambilan</option>
                   <option value="RETURNED">Sudah Diambil</option>
                 </select>
               </div>
@@ -257,26 +268,21 @@ export default function Catalog() {
           )}
         </section>
 
-        {!loading && !error && (
+        {!isLoading && !errorMsg && (
           <p className="result-count">
             Menampilkan <strong>{items.length}</strong> dari{" "}
             <strong>{pagination.total}</strong> barang temuan
           </p>
         )}
 
-        {loading && <div className="state-box">Mencari barang temuan...</div>}
-        {error && <div className="state-box error">{error}</div>}
-
-        {!loading && !error && items.length === 0 && (
+        {isLoading ? (
+          <div className="state-box">Memuat katalog barang temuan...</div>
+        ) : errorMsg ? (
+          <div className="state-box error">{errorMsg}</div>
+        ) : items.length === 0 ? (
           <div className="state-box">
-            <p>
-              <strong>Tidak ada barang yang cocok dengan pencarianmu.</strong>
-            </p>
-            <p className="muted-text">
-              Coba gunakan kata kunci yang lebih umum atau hapus filter lantai
-              dan tanggal.
-            </p>
-            {hasAnyFilter && (
+            <p>Tidak ditemukan barang temuan yang sesuai dengan pencarian.</p>
+            {hasActiveFilter && (
               <button
                 type="button"
                 className="btn-primary"
@@ -286,14 +292,22 @@ export default function Catalog() {
               </button>
             )}
           </div>
-        )}
-
-        {!loading && !error && items.length > 0 && (
+        ) : (
           <>
             <div className="item-grid">
               {items.map((item) => (
                 <article key={item.id} className="item-card">
+                  <div className="item-window-bar">
+                    <span className="window-dots-sm" aria-hidden="true">
+                      <i />
+                      <i />
+                      <i />
+                    </span>
+                    <span className="window-title">Lost & Found Tower 2</span>
+                  </div>
+
                   <ItemThumbnail imageUrl={item.image_url} alt={item.name} />
+
                   <div className="item-body">
                     <div className="item-meta-top">
                       <span className="badge-category">{item.category}</span>
@@ -302,11 +316,10 @@ export default function Catalog() {
                       >
                         {item.status === "AVAILABLE"
                           ? "Belum Diambil"
-                          : item.status === "CLAIM_PENDING"
-                            ? "Proses Pengambilan"
-                            : "Sudah Diambil"}
+                          : "Sudah Diambil"}
                       </span>
                     </div>
+
                     <h3 className="item-title">{item.name}</h3>
                     {item.description && (
                       <p className="item-desc">{item.description}</p>
@@ -353,6 +366,6 @@ export default function Catalog() {
           </>
         )}
       </main>
-    </>
+    </div>
   );
 }

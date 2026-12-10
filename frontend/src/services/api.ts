@@ -67,9 +67,13 @@ export async function request<T>(
 }
 
 // "/uploads/items/a.webp" -> "http://localhost:3000/uploads/items/a.webp"
-// Alamat yang sudah lengkap (http..., data:...) dibiarkan apa adanya.
-export function resolveImageUrl(url: string): string {
-  if (!url) return "";
-  if (/^(https?:|data:)/i.test(url)) return url;
-  return new URL(url, API_BASE).href;
+// Alamat lengkap (http..., data:..., blob:...) dan aset bundel Vite (/src/..., /assets/...) dibiarkan apa adanya.
+export function resolveImageUrl(url?: string | null): string {
+  if (!url || !url.trim()) return "";
+  const trimmed = url.trim();
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) return trimmed;
+  if (trimmed.startsWith("/uploads/")) {
+    return new URL(trimmed, API_BASE).href;
+  }
+  return trimmed;
 }
