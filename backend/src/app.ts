@@ -4,6 +4,8 @@ import cors from 'cors'
 import { rateLimit } from 'express-rate-limit'
 import { createAuth } from './auth.js'
 import { HttpError, parseItem } from './item.js'
+import { parseImport } from './csv.js'
+import { parseListQuery } from './query.js'
 import { openPhotoStorage, receivePhoto } from './photo.js'
 import type { ItemStore } from './store.js'
 
@@ -46,10 +48,47 @@ export async function createApp(store: ItemStore) {
     res.status(201).location('/api/items/' + id).json(result)
   })
 
+  // Daftar & Smart Search publik. Harus didaftarkan sebelum /api/items/:id.
+  app.get(['/api/items', '/api/items/search'], async (req, res) => {
+    res.json(await store.list(parseListQuery(req.query, false), false))
+  })
+
+  app.get('/api/categories', async (_req, res) => {
+    res.json({ data: await store.categories() })
+  })
+
+  app.get('/api/admin/items', requireAdmin, async (req, res) => {
+    res.json(await store.list(parseListQuery(req.query, true), true))
+  })
+
+  app.delete('/api/items/:id', requireAdmin, async (req, res) => {
+    const id = String(req.params.id)
+    if (!itemId.test(id)) throw new HttpError(404, 'Barang tidak ditemukan.')
+    const item = await store.archive(id, res.locals.admin)
+    if (!item) throw new HttpError(404, 'Barang tidak ditemukan.')
+    res.json(item)
+  })
+
+  // Import CSV (body text/csv). ?dry_run=true hanya memvalidasi dan menampilkan pratinjau hasil.
+  app.post('/api/admin/import', requireAdmin, express.text({ type: ['text/csv', 'text/plain'], limit: '2mb' }),
+    async (req, res) => {
+      if (typeof req.body !== 'string' || !req.body.trim()) {
+        throw new HttpError(415, 'Kirim isi file CSV dengan Content-Type text/csv.')
+      }
+      const parsed = parseImport(req.body)
+      const dryRun = req.query.dry_run === 'true'
+      const result = await store.importItems(parsed.rows, res.locals.admin, dryRun)
+      res.json({
+        dry_run: dryRun, total: parsed.total, inserted: result.inserted,
+        skipped: result.skipped, failed: parsed.failed
+      })
+    })
+
   app.get('/api/items/:id', async (req, res) => {
     if (!itemId.test(req.params.id)) throw new HttpError(404, 'Barang tidak ditemukan.')
     const item = await store.get(req.params.id)
-    if (!item) throw new HttpError(404, 'Barang tidak ditemukan.')
+    // Barang yang diarsipkan tidak tampil di detail publik (API_CONTRACT bagian 6).
+    if (!item || item.status === 'ARCHIVED') throw new HttpError(404, 'Barang tidak ditemukan.')
     res.json(item)
   })
 
