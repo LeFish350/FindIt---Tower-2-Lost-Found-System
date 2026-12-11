@@ -9,7 +9,7 @@ import ItemThumbnail from "../components/ItemThumbnail";
 import PublicNavbar from "../components/PublicNavbar";
 import { CATEGORIES } from "../data/mockItems";
 import { useDebounce } from "../hooks/useDebounce";
-import { getCatalogItems } from "../services/itemService";
+import { getCatalogItems, getCategories } from "../services/itemService";
 import type { Pagination, PublicItem } from "../types";
 
 const FLOORS = Array.from({ length: 11 }, (_, idx) => idx + 1);
@@ -22,6 +22,7 @@ export default function Catalog() {
   );
   const debouncedKeyword = useDebounce(keywordInput, 500);
 
+  const [categories, setCategories] = useState<string[]>(CATEGORIES);
   const [category, setCategory] = useState(
     searchParams.get("category") ?? ""
   );
@@ -53,6 +54,15 @@ export default function Catalog() {
   const [isLoading, setIsLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  // Ambil daftar kategori dari API (otomatis fallback ke mock saat USE_MOCK=true)
+  useEffect(() => {
+    const controller = new AbortController();
+    getCategories(controller.signal).then((list) => {
+      setCategories(list);
+    });
+    return () => controller.abort();
+  }, []);
+
   // Sinkronisasi state filter ke URL query string
   useEffect(() => {
     const nextParams = new URLSearchParams();
@@ -80,27 +90,32 @@ export default function Catalog() {
 
   // Ambil daftar barang sesuai filter aktif
   useEffect(() => {
+    const controller = new AbortController();
     let isMounted = true;
 
     async function loadItems() {
       setIsLoading(true);
       setErrorMsg(null);
       try {
-        const res = await getCatalogItems({
-          keyword: debouncedKeyword.trim() || undefined,
-          category: category || undefined,
-          floor: floor ? Number(floor) : undefined,
-          date_from: dateFrom || undefined,
-          date_to: dateTo || undefined,
-          status: status || undefined,
-          page,
-          limit: 6,
-        });
+        const res = await getCatalogItems(
+          {
+            keyword: debouncedKeyword.trim() || undefined,
+            category: category || undefined,
+            floor: floor ? Number(floor) : undefined,
+            date_from: dateFrom || undefined,
+            date_to: dateTo || undefined,
+            status: status || undefined,
+            page,
+            limit: 6,
+          },
+          controller.signal
+        );
         if (isMounted) {
           setItems(res.data);
           setPagination(res.pagination);
         }
       } catch (err) {
+        if ((err as Error).name === "AbortError") return;
         if (isMounted) {
           setErrorMsg(
             err instanceof Error
@@ -118,6 +133,7 @@ export default function Catalog() {
     loadItems();
     return () => {
       isMounted = false;
+      controller.abort();
     };
   }, [debouncedKeyword, category, floor, dateFrom, dateTo, status, page]);
 
@@ -172,7 +188,7 @@ export default function Catalog() {
               aria-label="Filter kategori"
             >
               <option value="">Semua Kategori</option>
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <option key={cat} value={cat}>
                   {cat}
                 </option>

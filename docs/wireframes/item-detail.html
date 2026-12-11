@@ -17,12 +17,10 @@
     <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
     <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /></symbol>
     <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" /></symbol>
-    <symbol id="i-right" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7" /></symbol>
-    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></symbol>
   </svg>
 
   <header class="wf-topbar">
-    <div class="wf-topbar__brand">FindIt <span>Wireframe v1</span></div>
+    <div class="wf-topbar__brand">FindIt <span>Wireframe v1.1 · Retro Sync</span></div>
     <nav class="wf-topbar__nav" aria-label="Navigasi wireframe">
       <a href="index.html">Ikhtisar</a>
       <a href="item-detail.html" class="is-active">Detail Barang</a>
@@ -41,16 +39,16 @@
     <div class="wf-intro">
       <h1>Wireframe — Halaman Detail Barang</h1>
       <p>
-        Halaman publik untuk mengevaluasi satu barang temuan sebelum mengajukan klaim.
-        Seluruh field berasal dari <code>PublicItem</code> (<code>GET /api/items/:id</code>);
-        data privat tidak ditampilkan. Target rute React: <code>/items/:id</code> (belum ada
-        halamannya di repo ini).
+        Halaman publik untuk mengevaluasi satu barang temuan sebelum mengambilnya ke pos
+        layanan Tower 2. Seluruh field berasal dari <code>PublicItem</code>
+        (<code>GET /api/items/:id</code>); data privat tidak ditampilkan. Target rute React:
+        <code>/items/:id</code>.
       </p>
       <div class="wf-meta">
-        <span>PIC: Senna</span>
-        <span>Prioritas: High</span>
-        <span>Lingkup: publik</span>
-        <span>Status: Draft review</span>
+        <span>PIC: Senna & Wawa</span>
+        <span>Styling: Retro UI</span>
+        <span>Lingkup: publik (tanpa login)</span>
+        <span>Status: Diselaraskan MVP</span>
       </div>
     </div>
 
@@ -64,14 +62,14 @@
 
       <div class="screen__body">
         <div class="pub-nav">
-          <span class="brand"><span class="brand__mark">F</span><span>FindIt<small>Tower 2 Lost &amp; Found</small></span></span>
+          <span class="brand"><span class="brand__mark">F</span><span>FindIt<small>Tower 2 Lost & Found</small></span></span>
           <nav class="pub-nav__links" aria-label="Navigasi publik">
             <a href="#">Beranda</a>
             <a href="#" class="is-active">Katalog</a>
           </nav>
           <div class="pub-nav__actions">
             <a class="btn btn--ghost btn--sm" href="#"><svg class="ico"><use href="#i-search" /></svg>Cari barang</a>
-            <a class="btn btn--primary btn--sm" href="#">Masuk</a>
+            <a class="btn btn--primary btn--sm" href="#">Login Admin</a>
           </div>
         </div>
 
@@ -84,16 +82,20 @@
 
           <article class="detail-grid">
             <div class="detail-media">
-              <div class="detail-photo"><span>FOTO BARANG · 4:3</span></div>
+              <div class="window-bar-sm">
+                <span>Lost & Found Tower 2</span>
+                <span>1:1</span>
+              </div>
+              <div class="detail-photo"><span>FOTO BARANG · RASIO 1:1</span></div>
               <p class="detail-caption">
-                Sumber: <code>item_images.image_url</code> · WebP · tampilkan fallback bila gambar gagal dimuat
+                Sumber: <code>item_images.image_url</code> · rasio 1:1 · tampilkan placeholder retro bila kosong/gagal dimuat
               </p>
             </div>
 
             <div class="detail-body">
               <div class="badges">
-                <span class="badge badge--green">Tersedia</span>
-                <span class="ann">items.status</span>
+                <span class="badge badge--green">Belum Diambil</span>
+                <span class="ann">items.status = AVAILABLE</span>
                 <span class="badge badge--blue">Botol minum</span>
                 <span class="ann">categories.name</span>
               </div>
@@ -119,25 +121,23 @@
                 </div>
                 <div class="info-tile">
                   <svg class="ico"><use href="#i-clock" /></svg>
-                  <span><b>Status barang <span class="ann">items.status</span></b><strong>Tersedia</strong></span>
+                  <span><b>Status barang <span class="ann">items.status</span></b><strong>Belum Diambil (AVAILABLE)</strong></span>
                 </div>
               </div>
 
               <div class="callout">
-                <svg class="ico" style="color: var(--blue-700);"><use href="#i-shield" /></svg>
+                <svg class="ico" style="color: var(--teal-700);"><use href="#i-shield" /></svg>
                 <p>
-                  <strong>Informasi privat tidak ditampilkan.</strong>
-                  Untuk mengambil barang, hubungi pengelola Tower 2 dan bawa bukti kepemilikan.
-                  Jangan mengirim data pribadi di kolom publik.
-                  <span class="ann ann--ui">tanpa created_by / proof</span>
+                  <strong>Cara Pengambilan Barang (MVP):</strong>
+                  Mahasiswa/pengunjung tidak perlu login. Silakan datang langsung ke meja layanan
+                  Tower 2 ITS dengan menyebutkan ID barang serta menunjukkan bukti kepemilikan
+                  kepada petugas.
+                  <span class="ann ann--ui">tanpa login user umum</span>
                 </p>
               </div>
 
               <div class="detail-actions">
-                <a class="btn btn--ghost" href="#"><svg class="ico"><use href="#i-left" /></svg>Kembali ke katalog</a>
-                <a class="btn btn--primary" href="#">Ajukan klaim<svg class="ico"><use href="#i-right" /></svg></a>
-                <span class="ann ann--todo">POST /api/claims (rencana)</span>
-                <span class="ann ann--ui">wajib login</span>
+                <a class="btn btn--primary" href="#"><svg class="ico"><use href="#i-left" /></svg>Kembali ke katalog</a>
               </div>
 
               <p class="meta-line">
@@ -150,57 +150,43 @@
       </div>
     </section>
 
-    <h2 class="sec-title">Varian state &amp; pengguna</h2>
+    <h2 class="sec-title">Varian state halaman detail</h2>
     <div class="variant-grid">
       <article class="variant">
-        <h3><span class="badge badge--gray">Belum login</span> Ajukan klaim</h3>
+        <h3><span class="badge badge--green">Belum Diambil</span> Status AVAILABLE</h3>
         <p>
-          CTA mengarah ke halaman masuk. Setelah login, pengguna kembali ke detail ini untuk
-          mengisi bukti kepemilikan.
+          Barang masih tersimpan di pos layanan Tower 2 dan dapat diambil pemilik dengan
+          menunjukkan ciri khusus/bukti kepemilikan ke petugas.
         </p>
-        <a class="btn btn--primary btn--sm" href="#">Masuk untuk klaim</a>
-        <span class="ann ann--ui">redirect kembali ke /items/:id</span>
+        <span class="ann">items.status = AVAILABLE</span>
       </article>
 
       <article class="variant">
-        <h3><span class="badge badge--yellow">Klaim diperiksa</span> Sudah mengajukan</h3>
+        <h3><span class="badge badge--blue">Sudah Diambil</span> Status RETURNED</h3>
         <p>
-          Pengguna yang sudah punya klaim aktif melihat status klaim dan tidak dapat mengirim
-          klaim kedua untuk barang yang sama.
+          Barang tetap dapat dilihat di riwayat katalog publik dengan badge biru
+          <strong>Sudah Diambil</strong> sebagai informasi bahwa barang telah kembali ke pemiliknya.
         </p>
-        <a class="btn btn--sm btn--disabled" href="#" aria-disabled="true">Klaim sedang diperiksa</a>
-        <span class="ann">items.status = CLAIM_PENDING</span>
-        <span class="ann ann--todo">claims.status = PENDING</span>
-      </article>
-
-      <article class="variant">
-        <h3><span class="badge badge--blue">Siap diambil</span> Klaim disetujui</h3>
-        <p>
-          Klaim sudah disetujui pengelola. Barang menunggu diambil pemilik sesuai prosedur
-          Tower 2; pengguna melihat instruksi pengambilan.
-        </p>
-        <a class="btn btn--sm btn--disabled" href="#" aria-disabled="true">Siap diambil</a>
-        <span class="ann">items.status = APPROVED_FOR_PICKUP</span>
-      </article>
-
-      <article class="variant">
-        <h3><span class="badge badge--blue">Sudah diambil</span> Barang returned</h3>
-        <p>
-          Barang masih dapat dilihat publik, tetapi CTA klaim diganti keterangan bahwa barang
-          sudah diserahkan kepada pemilik.
-        </p>
-        <a class="btn btn--sm btn--disabled" href="#" aria-disabled="true">Barang sudah diambil</a>
         <span class="ann">items.status = RETURNED</span>
       </article>
 
       <article class="variant">
         <h3><span class="badge badge--red">404</span> Arsip / tidak ditemukan</h3>
         <p>
-          Barang <code>ARCHIVED</code> tidak tampil di publik. Halaman menampilkan empty state
-          dengan jalan kembali ke katalog.
+          Barang berstatus <code>ARCHIVED</code> disembunyikan dari publik dan mengembalikan
+          halaman 404 dengan tombol kembali ke katalog.
         </p>
         <a class="btn btn--ghost btn--sm" href="#">Kembali ke katalog</a>
         <span class="ann ann--ui">status 404 + pesan</span>
+      </article>
+
+      <article class="variant">
+        <h3><span class="badge badge--gray">Fitur Lanjutan</span> Klaim Online & Login Mahasiswa</h3>
+        <p>
+          Pengajuan klaim online (<code>POST /api/claims</code>) dan autentikasi pengguna umum
+          ditunda ke iterasi lanjutan setelah rilis MVP.
+        </p>
+        <span class="ann ann--todo">post-MVP</span>
       </article>
     </div>
 
@@ -208,31 +194,25 @@
     <div class="note">
       <ul>
         <li>
-          Komponen yang sudah ada di repo: <code>PublicNavbar</code>, <code>ItemThumbnail</code>,
-          dan token warna <code>global.css</code>. Komponen detail/status/empty state perlu dibuat
-          mengikuti pola halaman katalog.
+          Komponen yang sudah tersedia: <code>PublicNavbar</code>, <code>ItemThumbnail</code>
+          (rasio <code>1:1</code> + placeholder retro), dan styling di <code>public.css</code>.
         </li>
         <li>
-          Label status yang perlu disiapkan: <code>AVAILABLE</code> “Tersedia”,
-          <code>CLAIM_PENDING</code> “Klaim diperiksa”, <code>APPROVED_FOR_PICKUP</code>
-          “Siap diambil”, <code>RETURNED</code> “Sudah diambil”, <code>ARCHIVED</code>
-          “Diarsipkan” (tidak tampil publik).
+          Status publik hanya memakai dua label: <code>AVAILABLE</code> → <strong>Belum Diambil</strong>
+          dan <code>RETURNED</code> → <strong>Sudah Diambil</strong>. Barang <code>ARCHIVED</code>
+          otomatis 404.
         </li>
         <li>
-          <code>floor = null</code> ditampilkan “Tidak dicatat”; <code>description = ""</code>
-          diganti teks fallback. Tanggal diformat <code>id-ID</code> tanpa pergeseran zona waktu.
+          <code>floor = null</code> (pada data lama hasil impor CSV) ditampilkan
+          “Tidak dicatat”; <code>description = ""</code> diganti teks fallback.
         </li>
-        <li>
-          Tombol klaim baru diaktifkan setelah endpoint klaim tersedia; sampai saat itu CTA dapat
-          diarahkan ke kontak pengelola atau disembunyikan dengan feature flag.
-        </li>
-        <li>Pada layar &lt; 960px, media dan informasi ditumpuk vertikal (media di atas).</li>
+        <li>Pada layar < 960px, kotak foto 1:1 dan panel informasi ditumpuk vertikal.</li>
       </ul>
     </div>
 
     <footer class="wf-foot">
       <span>Sumber data: <code>items</code>, <code>categories</code>, <code>item_images</code> · <code>GET /api/items/:id</code></span>
-      <span>FindIt · Wireframe UI/UX · Senna</span>
+      <span>FindIt · Wireframe UI/UX · Senna & Wawa</span>
     </footer>
   </main>
 </body>

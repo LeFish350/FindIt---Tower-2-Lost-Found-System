@@ -10,7 +10,7 @@
   <input type="checkbox" id="toggle-ann" class="ann-switch" />
 
   <header class="wf-topbar">
-    <div class="wf-topbar__brand">FindIt <span>Wireframe v1</span></div>
+    <div class="wf-topbar__brand">FindIt <span>Wireframe v1.1 · Retro Sync</span></div>
     <nav class="wf-topbar__nav" aria-label="Navigasi wireframe">
       <a href="index.html" class="is-active">Ikhtisar</a>
       <a href="item-detail.html">Detail Barang</a>
@@ -27,20 +27,18 @@
 
   <main class="wf-page">
     <section class="hero">
-      <h1>Wireframe FindIt</h1>
+      <h1>Wireframe FindIt — Retro UI Sync</h1>
       <p>
         Rancangan layar untuk <strong>halaman detail barang</strong>, <strong>dashboard admin</strong>,
-        dan <strong>pengelolaan barang</strong> (daftar + form tambah/edit). Struktur dan isi field
-        mengikuti schema database FindIt: <code>items</code>, <code>categories</code>,
-        <code>item_images</code>, <code>tags</code>/<code>item_tags</code>,
-        <code>claims</code>, dan <code>activity_logs</code>.
+        dan <strong>pengelolaan barang</strong> (daftar + form tambah/edit) yang telah
+        diselaraskan dengan tema <strong>Retro UI</strong> publik, rasio foto <code>1:1</code>,
+        serta ruang lingkup MVP tim FindIt Tower 2 ITS.
       </p>
       <div class="wf-meta">
-        <span>PIC: Senna</span>
-        <span>UI/UX Design</span>
-        <span>Prioritas: High</span>
-        <span>Versi: Draft 1 · 9 Desember 2026</span>
-        <span>Status: untuk review tim</span>
+        <span>PIC: Senna & Wawa</span>
+        <span>Styling: Retro UI</span>
+        <span>Versi: v1.1 · Diselaraskan MVP</span>
+        <span>Status: Siap Implementasi React</span>
       </div>
     </section>
 
@@ -49,8 +47,7 @@
       <span class="legend__item"><span class="legend__swatch"></span> Kolom database (mis. <code>items.name</code>)</span>
       <span class="legend__item"><span class="legend__swatch legend__swatch--api"></span> Endpoint API</span>
       <span class="legend__item"><span class="legend__swatch legend__swatch--ui"></span> Perilaku / validasi UI</span>
-      <span class="legend__item"><span class="legend__swatch legend__swatch--todo"></span> Rancangan / belum aktif di API</span>
-      <span class="legend__item"><span class="legend__swatch" style="border-style: solid; background: #fff;"></span> Kotak putus-putus = placeholder</span>
+      <span class="legend__item"><span class="legend__swatch legend__swatch--todo"></span> Sedang dikerjakan / Post-MVP</span>
     </div>
 
     <h2 class="sec-title">Layar wireframe</h2>
@@ -63,11 +60,11 @@
           <span class="screen-card__num">01</span>
           <h3>Detail Barang (publik)</h3>
         </div>
-        <p>Halaman <code>/items/:id</code> untuk mengevaluasi satu barang sebelum klaim.</p>
+        <p>Halaman <code>/items/:id</code> dengan frame retro & foto <code>1:1</code> tanpa login user umum.</p>
         <ul>
-          <li>Foto, nama, kategori, deskripsi</li>
-          <li>Lokasi, lantai, tanggal, status</li>
-          <li>CTA klaim + varian state &amp; login</li>
+          <li>Foto 1:1 + placeholder retro bila kosong</li>
+          <li>Status Belum Diambil / Sudah Diambil</li>
+          <li>Instruksi pengambilan langsung di Tower 2</li>
         </ul>
       </a>
 
@@ -79,11 +76,11 @@
           <span class="screen-card__num">02</span>
           <h3>Dashboard Admin</h3>
         </div>
-        <p>Ringkasan operasional: angka kunci, barang terbaru, klaim, dan aktivitas.</p>
+        <p>Halaman <code>/admin</code>: ringkasan 4 angka kunci dan tabel barang terbaru.</p>
         <ul>
-          <li>5 kartu statistik</li>
-          <li>Tabel barang terbaru</li>
-          <li>Klaim menunggu + activity log</li>
+          <li>Total, Tersedia, Sudah Diambil, Diarsipkan</li>
+          <li>Tabel barang terbaru dengan thumbnail 1:1</li>
+          <li>Akses cepat tambah barang & kelola barang</li>
         </ul>
       </a>
 
@@ -95,11 +92,11 @@
           <span class="screen-card__num">03</span>
           <h3>Kelola Barang (tabel)</h3>
         </div>
-        <p>Halaman <code>/admin/items</code>: cari, filter, edit, dan arsipkan data.</p>
+        <p>Halaman <code>/admin/items</code>: cari, filter kategori API, edit, dan arsipkan data.</p>
         <ul>
-          <li>Filter keyword/kategori/lantai/status</li>
-          <li>Kolom sesuai <code>PublicItem</code></li>
-          <li>Aksi edit &amp; arsip (soft delete)</li>
+          <li>Filter status AVAILABLE, RETURNED, ARCHIVED</li>
+          <li>Kategori dari <code>GET /api/categories</code></li>
+          <li>Aksi edit & soft archive</li>
         </ul>
       </a>
 
@@ -111,132 +108,31 @@
           <span class="screen-card__num">04</span>
           <h3>Form Tambah / Edit Barang</h3>
         </div>
-        <p>Form pengelolaan barang dengan field yang dipetakan 1:1 ke database.</p>
+        <p>Halaman <code>/admin/items/new</code> & <code>/admin/items/:id/edit</code> dengan preview kartu 1:1.</p>
         <ul>
-          <li>Upload foto + preview kartu</li>
-          <li>Field wajib, validasi, status</li>
-          <li>Mode tambah vs mode edit</li>
+          <li>Semua field wajib kecuali <code>description</code></li>
+          <li>Preview kartu katalog retro rasio 1:1</li>
+          <li>Mode edit terhubung ke PATCH (Mahrinza)</li>
         </ul>
       </a>
     </div>
 
-    <h2 class="sec-title">Pemetaan database → layar</h2>
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Tabel / kolom</th>
-            <th>Dipakai di</th>
-            <th>Catatan tampilan</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td><code>items.id</code></td>
-            <td>Detail, tabel admin, mode edit</td>
-            <td>UUID; tidak diedit pengguna, ditampilkan sebagai referensi.</td>
-          </tr>
-          <tr>
-            <td><code>items.name</code></td>
-            <td>Detail, dashboard, tabel, form</td>
-            <td>Wajib, maks. 120 karakter.</td>
-          </tr>
-          <tr>
-            <td><code>items.description</code></td>
-            <td>Detail, form, pratinjau</td>
-            <td>Opsional, maks. 1000 karakter; fallback teks bila kosong.</td>
-          </tr>
-          <tr>
-            <td><code>items.category_id</code> → <code>categories.name</code></td>
-            <td>Detail, dashboard, tabel, form</td>
-            <td>API mengirim <em>nama</em> kategori, bukan id.</td>
-          </tr>
-          <tr>
-            <td><code>items.found_location</code></td>
-            <td>Detail, dashboard, tabel, form</td>
-            <td>Wajib, maks. 160 karakter.</td>
-          </tr>
-          <tr>
-            <td><code>items.floor</code></td>
-            <td>Detail, tabel, form</td>
-            <td>Integer 1–11 atau <code>null</code> → “Tidak dicatat”.</td>
-          </tr>
-          <tr>
-            <td><code>items.found_at</code></td>
-            <td>Detail, dashboard, tabel, form</td>
-            <td>Tanggal <code>YYYY-MM-DD</code>, tampil format Indonesia.</td>
-          </tr>
-          <tr>
-            <td><code>items.status</code></td>
-            <td>Detail, dashboard, tabel, form edit</td>
-            <td>AVAILABLE, CLAIM_PENDING, APPROVED_FOR_PICKUP, RETURNED, ARCHIVED.</td>
-          </tr>
-          <tr>
-            <td><code>items.created_by</code>, <code>created_at</code>, <code>updated_at</code></td>
-            <td>Form mode edit (khusus admin)</td>
-            <td>Read-only; belum diekspos <code>PublicItem</code> — perlu field/endpoint admin.</td>
-          </tr>
-          <tr>
-            <td><code>item_images.image_url</code></td>
-            <td>Detail, dashboard, tabel, form</td>
-            <td>Satu foto per barang; WebP; URL relatif.</td>
-          </tr>
-          <tr>
-            <td><code>tags.name</code>, <code>item_tags</code> <span class="ann ann--todo">belum di API</span></td>
-            <td>Pencarian (bukan kolom tampil)</td>
-            <td>Alias pencarian dipakai query; belum ada di <code>PublicItem</code>/form.</td>
-          </tr>
-          <tr>
-            <td><code>claims.*</code> <span class="ann ann--todo">endpoint belum ada</span></td>
-            <td>Dashboard (klaim), CTA klaim</td>
-            <td>Tabel sudah ada; status PENDING/NEED_INFO/APPROVED/REJECTED.</td>
-          </tr>
-          <tr>
-            <td><code>activity_logs.*</code> <span class="ann ann--todo">endpoint baca belum ada</span></td>
-            <td>Dashboard (aktivitas terbaru)</td>
-            <td>Backend menulis log saat create/update/arsip/import.</td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-
-    <h2 class="sec-title">Catatan penting</h2>
+    <h2 class="sec-title">Kesepakatan penyelarasan MVP</h2>
     <div class="note note--warn">
-      <h3>Selaras dengan schema yang ada, bukan menebak</h3>
+      <h3>6 Penyesuaian Utama untuk Implementasi React</h3>
       <ul>
-        <li>
-          Schema aktual (<code>backend/db/schema.sql</code>) memuat <code>categories</code>,
-          <code>items</code>, <code>item_images</code>, <code>tags</code>/<code>item_tags</code>,
-          <code>claims</code>, dan <code>activity_logs</code>. Tidak ada tabel
-          <code>lost_reports</code>, jadi kartu “laporan kehilangan” tidak dipakai.
-        </li>
-        <li>
-          Panel klaim dan aktivitas diberi tanda <span class="ann ann--todo">endpoint belum ada</span>:
-          tabelnya sudah ada, tetapi belum ada endpoint klaim maupun endpoint baca log.
-        </li>
-        <li>
-          Kolom <code>items.color</code> ada di dokumen konsep §11.1, tetapi belum ada di schema
-          maupun API. Karena itu tidak dimasukkan ke form sampai disepakati dengan Rifki.
-        </li>
-        <li>
-          Status barang pada form tambah dikunci <strong>AVAILABLE</strong> (kontrak API §7).
-          Pada mode edit hanya <strong>AVAILABLE ↔ RETURNED</strong> yang diizinkan;
-          <code>CLAIM_PENDING</code> dan <code>APPROVED_FOR_PICKUP</code> dikelola alur klaim.
-        </li>
-        <li>
-          Route <code>PATCH /api/items/:id</code> belum didaftarkan di <code>backend/src/app.ts</code>
-          meskipun logika <code>store.update</code> sudah ada. Form mode edit menunggu route ini.
-        </li>
-        <li>
-          Detail publik tidak menampilkan <code>created_by</code>, <code>created_at</code>,
-          <code>updated_at</code>, data pemohon, maupun <code>proof_description</code>.
-        </li>
+        <li><strong>Tema Visual:</strong> Seluruh halaman detail & admin mengikuti gaya Retro UI publik (palet krem, border hitam tegas, hard shadow).</li>
+        <li><strong>Validasi Form Tambah Barang:</strong> Seluruh field wajib diisi (foto, nama, kategori, lokasi, lantai, tanggal) kecuali <code>description</code>.</li>
+        <li><strong>Rasio Foto 1:1:</strong> Preview kartu katalog pada form dan foto detail barang memakai rasio <code>1:1</code> melalui <code>ItemThumbnail</code>.</li>
+        <li><strong>Fokus Status MVP:</strong> Hanya menggunakan 3 status: <code>AVAILABLE</code> (Tersedia / Belum Diambil), <code>RETURNED</code> (Sudah Diambil), dan <code>ARCHIVED</code> (Diarsipkan).</li>
+        <li><strong>Fitur Lanjutan (Post-MVP):</strong> Klaim online, login user umum, dan activity log ditunda ke iterasi lanjutan.</li>
+        <li><strong>Endpoint Edit Barang:</strong> <code>PATCH /api/items/:id</code> sedang dikerjakan oleh Mahrinza pada backend.</li>
       </ul>
     </div>
 
     <footer class="wf-foot">
-      <span>FindIt — Tower 2 Lost &amp; Found System · Wireframe UI/UX · Senna</span>
-      <span>Sumber: dokumen konsep §10–11, <code>docs/API_CONTRACT.md</code>, <code>backend/db/schema.sql</code></span>
+      <span>FindIt — Tower 2 Lost & Found System · Wireframe UI/UX</span>
+      <span>Diselaraskan oleh Wawa & Senna</span>
     </footer>
   </main>
 </body>

@@ -12,9 +12,7 @@
   <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></symbol>
     <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.27 6.96 8.73 5.05 8.73-5.05M12 22.08V12" /></symbol>
-    <symbol id="i-clipboard" viewBox="0 0 24 24"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" /><rect x="8" y="2" width="8" height="4" rx="1" /></symbol>
     <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" /></symbol>
-    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
     <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></symbol>
@@ -23,7 +21,7 @@
   </svg>
 
   <header class="wf-topbar">
-    <div class="wf-topbar__brand">FindIt <span>Wireframe v1</span></div>
+    <div class="wf-topbar__brand">FindIt <span>Wireframe v1.1 · Retro Sync</span></div>
     <nav class="wf-topbar__nav" aria-label="Navigasi wireframe">
       <a href="index.html">Ikhtisar</a>
       <a href="item-detail.html">Detail Barang</a>
@@ -42,22 +40,22 @@
     <div class="wf-intro">
       <h1>Wireframe — Kelola Barang (tabel)</h1>
       <p>
-        Halaman daftar barang untuk admin: mencari, memfilter, membuka form edit, dan
-        mengarsipkan data. Target rute React: <code>/admin/items</code>. Data diambil dari
-        <code>GET /api/admin/items</code> (termasuk barang <code>ARCHIVED</code>).
+        Halaman daftar barang untuk admin: mencari, memfilter status (<strong>Tersedia</strong>,
+        <strong>Sudah Diambil</strong>, <strong>Diarsipkan</strong>), membuka form edit, dan
+        mengarsipkan data. Target rute React: <code>/admin/items</code>.
       </p>
       <div class="wf-meta">
-        <span>PIC: Senna</span>
-        <span>Prioritas: High</span>
+        <span>PIC: Senna & Wawa</span>
+        <span>Styling: Retro UI</span>
         <span>Lingkup: admin</span>
-        <span>Status: Draft review</span>
+        <span>Status: Diselaraskan MVP</span>
       </div>
     </div>
 
     <section class="screen" aria-label="Wireframe desktop daftar pengelolaan barang">
       <div class="screen__chrome">
         <span class="screen__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="screen__url">findit.its.ac.id/admin/items?status=AVAILABLE&amp;page=1</span>
+        <span class="screen__url">findit.its.ac.id/admin/items?status=AVAILABLE&page=1</span>
         <span class="screen__tag">Desktop · 1280px</span>
         <span class="ann ann--api">GET /api/admin/items</span>
       </div>
@@ -73,9 +71,8 @@
             <nav class="admin__nav" aria-label="Navigasi admin">
               <a href="admin-dashboard.html"><svg class="ico"><use href="#i-grid" /></svg>Dashboard</a>
               <a href="admin-items.html" class="is-active"><svg class="ico"><use href="#i-box" /></svg>Kelola Barang</a>
-              <a href="#"><svg class="ico"><use href="#i-clipboard" /></svg>Kelola Klaim<span class="pill">12</span></a>
-              <a href="#"><svg class="ico"><use href="#i-upload" /></svg>Import Data</a>
-              <a href="#"><svg class="ico"><use href="#i-activity" /></svg>Log Aktivitas</a>
+              <a href="admin-item-form.html"><svg class="ico"><use href="#i-plus" /></svg>Tambah Barang</a>
+              <a href="#"><svg class="ico"><use href="#i-upload" /></svg>Import CSV</a>
             </nav>
 
             <div class="admin__user">
@@ -92,7 +89,7 @@
                 <p>1.248 barang · 986 tersedia · 240 sudah diambil · 22 diarsipkan</p>
               </div>
               <div class="admin-top__actions">
-                <a class="btn btn--ghost btn--sm" href="#"><svg class="ico"><use href="#i-upload" /></svg>Import data</a>
+                <a class="btn btn--ghost btn--sm" href="#"><svg class="ico"><use href="#i-upload" /></svg>Import CSV</a>
                 <a class="btn btn--primary btn--sm" href="admin-item-form.html"><svg class="ico"><use href="#i-plus" /></svg>Tambah barang</a>
               </div>
             </div>
@@ -106,7 +103,7 @@
               <form class="filters" onsubmit="return false;">
                 <div class="field field--wide">
                   <label class="label" for="q">Kata kunci</label>
-                  <input class="input" id="q" type="search" placeholder="Cari nama, deskripsi, atau tag…" />
+                  <input class="input" id="q" type="search" placeholder="Cari nama atau deskripsi barang…" />
                 </div>
                 <div class="field">
                   <label class="label" for="cat">Kategori</label>
@@ -131,8 +128,6 @@
                   <select class="select" id="status">
                     <option>Semua status</option>
                     <option>Tersedia (AVAILABLE)</option>
-                    <option>Klaim diproses (CLAIM_PENDING)</option>
-                    <option>Siap diambil (APPROVED_FOR_PICKUP)</option>
                     <option>Sudah diambil (RETURNED)</option>
                     <option>Diarsipkan (ARCHIVED)</option>
                   </select>
@@ -152,17 +147,17 @@
                   <button class="btn btn--ghost btn--sm" type="button">Reset</button>
                 </div>
               </form>
-              <p class="hint" style="margin: 0; padding: .35rem .7rem .1rem;">
+              <p class="hint" style="margin: 0; padding: .35rem .75rem .25rem;">
                 <span class="ann ann--ui">semua filter opsional</span>
-                <span class="ann">keyword → items.name / items.description / tags.name</span>
-                <span class="ann">category → categories.name</span>
+                <span class="ann">keyword → items.name / items.description</span>
+                <span class="ann">category → GET /api/categories</span>
                 <span class="ann">floor → items.floor</span>
-                <span class="ann">status → items.status</span>
+                <span class="ann">status → AVAILABLE | RETURNED | ARCHIVED</span>
               </p>
 
               <div class="map-strip">
                 <span>Kolom tabel:</span>
-                <code>item_images.image_url</code><code>items.name</code><code>categories.name</code>
+                <code>item_images.image_url (1:1)</code><code>items.name</code><code>categories.name</code>
                 <code>items.found_location</code><code>items.floor</code><code>items.found_at</code><code>items.status</code>
               </div>
 
@@ -170,7 +165,7 @@
                 <table class="table">
                   <thead>
                     <tr>
-                      <th>Foto</th>
+                      <th>Foto (1:1)</th>
                       <th>Nama</th>
                       <th>Kategori</th>
                       <th>Lokasi</th>
@@ -181,7 +176,7 @@
                   </thead>
                   <tbody>
                     <tr>
-                      <td><span class="thumb" aria-hidden="true">IMG</span></td>
+                      <td><span class="thumb" aria-hidden="true">1:1</span></td>
                       <td><span class="cell-title">Tumbler hitam</span><span class="cell-sub">4a80af55…</span></td>
                       <td>Botol minum</td>
                       <td>Koridor Tower 2 · Lt. 7</td>
@@ -195,12 +190,12 @@
                       </td>
                     </tr>
                     <tr>
-                      <td><span class="thumb" aria-hidden="true">IMG</span></td>
+                      <td><span class="thumb" aria-hidden="true">1:1</span></td>
                       <td><span class="cell-title">Charger laptop 65W</span><span class="cell-sub">c3d9a762…</span></td>
                       <td>Elektronik</td>
                       <td>Ruang Kelas 5.03 · Lt. 5</td>
                       <td>7 Des 2026</td>
-                      <td><span class="badge badge--yellow">Klaim diproses</span></td>
+                      <td><span class="badge badge--green">Tersedia</span></td>
                       <td>
                         <span class="row-actions">
                           <a class="btn btn--sm" href="admin-item-form.html"><svg class="ico" style="width: .75rem; height: .75rem;"><use href="#i-edit" /></svg>Edit</a>
@@ -209,7 +204,7 @@
                       </td>
                     </tr>
                     <tr>
-                      <td><span class="thumb" aria-hidden="true">IMG</span></td>
+                      <td><span class="thumb" aria-hidden="true">1:1</span></td>
                       <td><span class="cell-title">Kartu mahasiswa</span><span class="cell-sub">19f4b6d8…</span></td>
                       <td>Dokumen</td>
                       <td>Lobby Tower 2 · Lt. 3</td>
@@ -223,7 +218,7 @@
                       </td>
                     </tr>
                     <tr>
-                      <td><span class="thumb" aria-hidden="true">IMG</span></td>
+                      <td><span class="thumb" aria-hidden="true">1:1</span></td>
                       <td><span class="cell-title">Dompet coklat</span><span class="cell-sub">1a4e8b6b…</span></td>
                       <td>Aksesoris</td>
                       <td>Koridor Tower 2 · Lt. 7</td>
@@ -236,22 +231,8 @@
                         </span>
                       </td>
                     </tr>
-                    <tr>
-                      <td><span class="thumb" aria-hidden="true">IMG</span></td>
-                      <td><span class="cell-title">Kabel HDMI</span><span class="cell-sub">3c6a0d8d…</span></td>
-                      <td>Elektronik</td>
-                      <td>Lab Komputer · Lt. 5</td>
-                      <td>1 Des 2026</td>
-                      <td><span class="badge badge--blue">Siap diambil</span></td>
-                      <td>
-                        <span class="row-actions">
-                          <a class="btn btn--sm" href="admin-item-form.html"><svg class="ico" style="width: .75rem; height: .75rem;"><use href="#i-edit" /></svg>Edit</a>
-                          <a class="btn btn--sm btn--danger" href="#"><svg class="ico" style="width: .75rem; height: .75rem;"><use href="#i-archive" /></svg>Arsipkan</a>
-                        </span>
-                      </td>
-                    </tr>
                     <tr class="is-archived">
-                      <td><span class="thumb" aria-hidden="true">IMG</span></td>
+                      <td><span class="thumb" aria-hidden="true">1:1</span></td>
                       <td><span class="cell-title">Sepatu putih</span><span class="cell-sub">5e8c2faf…</span></td>
                       <td>Pakaian</td>
                       <td>Musholla Tower 2 · Lt. 2</td>
@@ -269,10 +250,10 @@
               </div>
 
               <div class="panel__foot spread">
-                <span>Menampilkan 1–6 dari 1.248 barang</span>
+                <span>Menampilkan 1–5 dari 1.248 barang</span>
                 <span class="row-actions">
                   <span class="btn btn--sm btn--disabled" aria-disabled="true">← Sebelumnya</span>
-                  <span class="btn btn--sm" style="border-color: var(--blue-700); background: var(--blue-700); color: #fff;">1</span>
+                  <span class="btn btn--sm btn--primary">1</span>
                   <span class="btn btn--sm">2</span>
                   <span class="btn btn--sm">3</span>
                   <span class="btn btn--sm">Berikutnya →</span>
@@ -284,48 +265,30 @@
       </div>
     </section>
 
-    <h2 class="sec-title">Perilaku &amp; state</h2>
+    <h2 class="sec-title">Perilaku & state</h2>
     <div class="note">
       <ul>
         <li>
           <strong>Arsip ≠ hapus permanen.</strong> Aksi “Arsipkan” memanggil
           <code>DELETE /api/items/:id</code> dan mengubah status menjadi <code>ARCHIVED</code>.
-          Konfirmasi modal wajib: “Barang diarsipkan dan tidak tampil di katalog publik.”
+          Barang tidak muncul di katalog publik, namun tetap dapat difilter oleh admin.
         </li>
         <li>
-          Baris <code>ARCHIVED</code> tetap terlihat oleh admin (filter “Diarsipkan”) tetapi tidak
-          dapat diedit (409: “Barang yang diarsipkan tidak dapat diedit.”) dan belum ada
-          pemulihan pada MVP.
+          Baris <code>ARCHIVED</code> tidak dapat diedit (409: “Barang yang diarsipkan tidak dapat diedit.”).
         </li>
         <li>
-          <code>CLAIM_PENDING</code> dan <code>APPROVED_FOR_PICKUP</code> tidak diubah manual dari
-          tabel. Status ini mengikuti alur klaim (endpoint klaim <em>belum tersedia</em>), sedangkan
-          <code>PATCH /api/items/:id</code> hanya mengizinkan <strong>AVAILABLE ↔ RETURNED</strong>.
-          Barang berstatus klaim tetap boleh diedit field non-status.
+          Perubahan status melalui form edit (<code>PATCH /api/items/:id</code>, endpoint sedang
+          disiapkan Mahrinza) hanya mengizinkan transisi <strong>Tersedia (AVAILABLE) ↔ Sudah Diambil (RETURNED)</strong>.
         </li>
         <li>
-          Pencarian keyword mencakup nama, deskripsi, dan <code>tags.name</code> (alias), sehingga
-          “botol minum” dapat menemukan “Tumbler hitam”. Tag belum tampil sebagai kolom tabel.
+          Dropdown kategori diambil dari <code>GET /api/categories</code> agar sinkron dengan data database.
         </li>
-        <li>
-          Filter berubah → reset <code>page</code> ke 1. Empty state menampilkan “Tidak ada barang
-          yang cocok” + tombol reset filter.
-        </li>
-        <li>
-          Pagination memakai <code>ItemListResponse.pagination</code>:
-          <code>page</code>, <code>limit</code>, <code>total</code>, <code>total_pages</code>.
-        </li>
-        <li>
-          Error 401/403 → kembali ke login; error 400 → tampilkan pesan validasi filter; error
-          jaringan → tombol “Coba lagi”.
-        </li>
-        <li>Di layar sempit, tabel dapat di-scroll horizontal; filter menumpuk dua kolom.</li>
       </ul>
     </div>
 
     <footer class="wf-foot">
-      <span>Sumber: <code>items</code>, <code>categories</code>, <code>item_images</code>, <code>tags</code> · <code>GET /api/admin/items</code>, <code>DELETE /api/items/:id</code></span>
-      <span>FindIt · Wireframe UI/UX · Senna</span>
+      <span>Sumber: <code>items</code>, <code>categories</code>, <code>item_images</code> · <code>GET /api/admin/items</code>, <code>DELETE /api/items/:id</code></span>
+      <span>FindIt · Wireframe UI/UX · Senna & Wawa</span>
     </footer>
   </main>
 </body>

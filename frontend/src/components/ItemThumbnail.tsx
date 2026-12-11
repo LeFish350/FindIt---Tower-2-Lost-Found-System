@@ -1,7 +1,7 @@
 // =====================================================================
 // components/ItemThumbnail.tsx
 // Menampilkan foto barang temuan (resolve URL backend via api.ts)
-// serta placeholder netral jika barang lama belum memiliki foto.
+// serta placeholder retro jika barang lama belum memiliki foto.
 // =====================================================================
 import { useState } from "react";
 import { resolveImageUrl } from "../services/api";
@@ -20,13 +20,10 @@ export default function ItemThumbnail({ imageUrl, alt }: ItemThumbnailProps) {
   if (isMissing || loadError) {
     return (
       <div
-        className="item-thumbnail-placeholder"
+        className="item-thumbnail-error"
         role="img"
         aria-label={`Foto belum tersedia untuk ${alt}`}
       >
-        <span className="placeholder-icon" aria-hidden="true">
-          [ NO IMAGE ]
-        </span>
         <strong>Foto Belum Tersedia</strong>
         <span>
           {isMissing
