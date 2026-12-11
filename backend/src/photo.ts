@@ -7,28 +7,33 @@ import sharp from 'sharp'
 import { HttpError } from './item.js'
 
 const maxBytes = 5 * 1024 * 1024
-const receive = multer({
-  storage: multer.memoryStorage(),
-  // Busboy menghentikan file begitu jumlah byte menyentuh batas.
-  limits: { fileSize: maxBytes + 1, files: 1, fields: 6, fieldSize: 4096, fieldNameSize: 80 }
-}).single('photo')
+function photoReceiver(required: boolean): RequestHandler {
+  const receive = multer({
+    storage: multer.memoryStorage(),
+    // Busboy menghentikan file begitu jumlah byte menyentuh batas.
+    limits: { fileSize: maxBytes + 1, files: 1, fields: required ? 6 : 7, fieldSize: 4096, fieldNameSize: 80 }
+  }).single('photo')
 
-export const receivePhoto: RequestHandler = (req, res, next) => {
-  if (!req.is('multipart/form-data')) {
-    return next(new HttpError(415, 'Gunakan multipart/form-data untuk mengunggah barang.'))
-  }
-  receive(req, res, error => {
-    if (error instanceof multer.MulterError) {
-      const tooLarge = error.code === 'LIMIT_FILE_SIZE'
-      return next(new HttpError(tooLarge ? 413 : 400,
-        tooLarge ? 'Ukuran foto maksimal 5 MiB.' : 'Periksa field form. Kirim tepat satu file dengan nama photo.'))
+  return (req, res, next) => {
+    if (!req.is('multipart/form-data')) {
+      return next(new HttpError(415, 'Gunakan multipart/form-data untuk mengunggah atau mengedit barang.'))
     }
-    if (error) return next(new HttpError(400, 'Form upload tidak dapat dibaca.'))
-    if (!req.file) return next(new HttpError(400, 'Pilih foto barang pada field photo.'))
-    if (req.file.size > maxBytes) return next(new HttpError(413, 'Ukuran foto maksimal 5 MiB.'))
-    next()
-  })
+    receive(req, res, error => {
+      if (error instanceof multer.MulterError) {
+        const tooLarge = error.code === 'LIMIT_FILE_SIZE'
+        return next(new HttpError(tooLarge ? 413 : 400,
+          tooLarge ? 'Ukuran foto maksimal 5 MiB.' : 'Periksa field form. Kirim maksimal satu file dengan nama photo.'))
+      }
+      if (error) return next(new HttpError(400, 'Form upload tidak dapat dibaca.'))
+      if (required && !req.file) return next(new HttpError(400, 'Pilih foto barang pada field photo.'))
+      if (req.file && req.file.size > maxBytes) return next(new HttpError(413, 'Ukuran foto maksimal 5 MiB.'))
+      next()
+    })
+  }
 }
+
+export const receivePhoto = photoReceiver(true)
+export const receiveOptionalPhoto = photoReceiver(false)
 
 async function encodePhoto(bytes: Buffer): Promise<Buffer> {
   try {
