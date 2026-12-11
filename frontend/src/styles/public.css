@@ -755,7 +755,9 @@ h3,
 .detail-media .item-thumbnail,
 .detail-media .item-thumbnail-error {
   border-bottom: none;
-  height: 100%;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1 / 1;
 }
 
 .detail-content {
@@ -985,12 +987,13 @@ h3,
   border: var(--border-hard);
   background: var(--bg-cream);
   padding: 0.75rem;
-  width: fit-content;
+  width: min(100%, 264px);
 }
 
 .photo-preview-img {
-  max-width: 240px;
-  max-height: 240px;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  height: auto;
   object-fit: cover;
   display: block;
   border: 1.5px solid var(--ink);

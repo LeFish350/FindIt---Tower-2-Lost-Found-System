@@ -3,7 +3,7 @@
 // Halaman Form Tambah (/admin/items/new) & Edit Barang (/admin/items/:id/edit).
 // Mengirim multipart/form-data sesuai kontrak API (POST / PATCH).
 // =====================================================================
-import { useEffect, useState, type ChangeEvent, type FormEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { AdminNavbar, Button, Input } from "../components";
 import { CATEGORIES } from "../data/mockItems";
@@ -17,6 +17,7 @@ import {
 import type { PublicItem } from "../types";
 
 const FLOORS = Array.from({ length: 11 }, (_, idx) => idx + 1);
+const NEW_CATEGORY = "__new_category__".padEnd(81, "_"); // Di luar batas nama kategori API.
 const MAX_PHOTO_BYTES = 5 * 1024 * 1024;
 const ALLOWED_MIME_TYPES = new Set([
   "image/jpeg",
@@ -33,9 +34,10 @@ export default function AdminItemForm() {
   const [originalItem, setOriginalItem] = useState<PublicItem | null>(null);
 
   const [name, setName] = useState("");
-  const [category, setCategory] = useState(CATEGORIES[0] ?? "");
+  const [category, setCategory] = useState("");
+  const [isNewCategory, setIsNewCategory] = useState(false);
   const [foundLocation, setFoundLocation] = useState("");
-  const [floor, setFloor] = useState("1");
+  const [floor, setFloor] = useState("");
   const [foundAt, setFoundAt] = useState(
     new Date().toISOString().slice(0, 10),
   );
@@ -43,6 +45,13 @@ export default function AdminItemForm() {
   const [status, setStatus] = useState("AVAILABLE");
   const [photoFile, setPhotoFile] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState("");
+  const [photoError, setPhotoError] = useState<string | null>(null);
+  const photoInput = useRef<HTMLInputElement>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const categoryOptions = Array.from(new Set([
+    ...categories,
+    ...(originalItem ? [originalItem.category] : []),
+  ]));
 
   const [isFetching, setIsFetching] = useState(isEdit);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,9 +59,21 @@ export default function AdminItemForm() {
 
   useEffect(() => {
     const controller = new AbortController();
-    getCategories(controller.signal).then((list) => setCategories(list));
+    getCategories(controller.signal).then((list) => {
+      if (!controller.signal.aborted) setCategories(list);
+    });
     return () => controller.abort();
   }, []);
+
+  useEffect(() => {
+    if (!photoFile) {
+      setPhotoPreview(resolveImageUrl(originalItem?.image_url));
+      return;
+    }
+    const url = URL.createObjectURL(photoFile);
+    setPhotoPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [photoFile, originalItem]);
 
   useEffect(() => {
     if (!isEdit || !id) return;
@@ -62,12 +83,18 @@ export default function AdminItemForm() {
 
     async function loadItem() {
       setIsFetching(true);
+      setLoadError(null);
       setErrorMsg(null);
+      setOriginalItem(null);
+      setPhotoFile(null);
+      setPhotoError(null);
+      setIsNewCategory(false);
       try {
         const item = await getAdminItemById(id!, controller.signal);
         if (!isMounted) return;
         if (item.status === "ARCHIVED") {
-          setErrorMsg("Barang yang sudah diarsipkan tidak dapat diedit.");
+          setLoadError("Barang yang sudah diarsipkan tidak dapat diedit.");
+          return;
         }
         setOriginalItem(item);
         setName(item.name);
@@ -77,15 +104,14 @@ export default function AdminItemForm() {
         setFoundAt(item.found_at);
         setDescription(item.description);
         setStatus(item.status);
-        setPhotoPreview(resolveImageUrl(item.image_url));
       } catch (err) {
-        if ((err as Error).name === "AbortError") return;
+        if (!isMounted || controller.signal.aborted || (err as Error).name === "AbortError") return;
         if (err instanceof ApiError && err.status === 401) {
           navigate("/admin/login", { replace: true });
           return;
         }
         if (isMounted) {
-          setErrorMsg(
+          setLoadError(
             err instanceof Error ? err.message : "Gagal memuat data barang.",
           );
         }
@@ -101,36 +127,50 @@ export default function AdminItemForm() {
     };
   }, [id, isEdit, navigate]);
 
+  const clearPhoto = () => {
+    if (photoInput.current) photoInput.current.value = "";
+    setPhotoFile(null);
+    setPhotoError(null);
+  };
+
   const handlePhotoChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0] ?? null;
-    if (!file) {
-      setPhotoFile(null);
-      return;
-    }
+    // Hapus pilihan sebelumnya agar file lama tidak terkirim tanpa disadari.
+    setPhotoFile(null);
+    setPhotoError(null);
+    if (!file) return;
 
     if (!ALLOWED_MIME_TYPES.has(file.type)) {
-      setErrorMsg("Format foto harus JPEG, PNG, atau WebP.");
+      setPhotoError("Format foto harus JPEG, PNG, atau WebP.");
       e.target.value = "";
       return;
     }
 
-    if (file.size > MAX_PHOTO_BYTES) {
-      setErrorMsg("Ukuran foto maksimal 5 MiB.");
+    if (file.size > MAX_PHOTO_BYTES || file.size === 0) {
+      setPhotoError("Foto harus berisi data dan berukuran maksimal 5 MiB.");
       e.target.value = "";
       return;
     }
 
     setErrorMsg(null);
     setPhotoFile(file);
-    setPhotoPreview(URL.createObjectURL(file));
   };
 
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (
+      isSubmitting || photoError || isFetching ||
+      (isEdit && (!originalItem || originalItem.id !== id || originalItem.status === "ARCHIVED"))
+    ) return;
     setErrorMsg(null);
 
     if (!name.trim() || !category.trim() || !foundLocation.trim() || !foundAt) {
       setErrorMsg("Nama, kategori, lokasi temuan, dan tanggal wajib diisi.");
+      return;
+    }
+
+    if (isEdit && originalItem?.floor != null && !floor) {
+      setErrorMsg("Lantai barang yang sudah ditentukan tidak boleh dikosongkan.");
       return;
     }
 
@@ -227,6 +267,13 @@ export default function AdminItemForm() {
 
         {isFetching ? (
           <div className="state-box">Memuat data barang...</div>
+        ) : isEdit && (loadError || !originalItem || originalItem.id !== id) ? (
+          <div className="state-box error" role="alert">
+            <p>{loadError ?? "Barang tidak ditemukan."}</p>
+            <Button variant="secondary" onClick={() => navigate("/admin/items")}>
+              Kembali ke Kelola Barang
+            </Button>
+          </div>
         ) : (
           <section className="form-window">
             <div className="item-window-bar">
@@ -262,21 +309,33 @@ export default function AdminItemForm() {
                   <label htmlFor="item-category" className="ui-field-label">
                     Kategori <span className="ui-field-required">*</span>
                   </label>
-                  <input
+                  <select
                     id="item-category"
-                    list="category-options"
-                    className="input-field input-full"
-                    maxLength={80}
-                    value={category}
-                    onChange={(e) => setCategory(e.target.value)}
-                    placeholder="Pilih atau ketik kategori"
+                    className="select-field input-full"
+                    value={isNewCategory ? NEW_CATEGORY : category}
+                    onChange={(e) => {
+                      const value = e.target.value;
+                      setIsNewCategory(value === NEW_CATEGORY);
+                      setCategory(value === NEW_CATEGORY ? "" : value);
+                    }}
                     required
-                  />
-                  <datalist id="category-options">
-                    {categories.map((cat) => (
-                      <option key={cat} value={cat} />
+                  >
+                    <option value="">Pilih kategori...</option>
+                    {categoryOptions.map((cat) => (
+                      <option key={cat} value={cat}>{cat}</option>
                     ))}
-                  </datalist>
+                    <option value={NEW_CATEGORY}>+ Kategori baru</option>
+                  </select>
+                  {isNewCategory && (
+                    <Input
+                      label="Nama kategori baru"
+                      maxLength={80}
+                      value={category}
+                      onChange={(e) => setCategory(e.target.value)}
+                      placeholder="Contoh: Perlengkapan olahraga"
+                      required
+                    />
+                  )}
                 </div>
 
                 <Input
@@ -299,9 +358,11 @@ export default function AdminItemForm() {
                     className="select-field input-full"
                     value={floor}
                     onChange={(e) => setFloor(e.target.value)}
-                    required={!isEdit}
+                    required={!isEdit || originalItem?.floor != null}
                   >
-                    {isEdit && <option value="">Tidak ditentukan</option>}
+                    {(!isEdit || originalItem?.floor == null) && (
+                      <option value="">{isEdit ? "Tidak ditentukan" : "Pilih lantai..."}</option>
+                    )}
                     {FLOORS.map((fl) => (
                       <option key={fl} value={String(fl)}>
                         Lantai {fl}
@@ -359,6 +420,7 @@ export default function AdminItemForm() {
                 </label>
                 <input
                   id="item-photo"
+                  ref={photoInput}
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
                   className="input-field input-full"
@@ -369,6 +431,12 @@ export default function AdminItemForm() {
                   Format JPEG, PNG, atau WebP (maks. 5 MiB).
                   {isEdit && " Kosongkan jika tidak ingin mengganti foto."}
                 </span>
+                {photoError && <div className="state-box error" role="alert">{photoError}</div>}
+                {(photoFile || photoError) && (
+                  <Button variant="secondary" onClick={clearPhoto}>
+                    {isEdit ? "Batalkan penggantian foto" : "Hapus pilihan foto"}
+                  </Button>
+                )}
               </div>
 
               {photoPreview && (
@@ -393,7 +461,7 @@ export default function AdminItemForm() {
                   type="submit"
                   variant="primary"
                   isLoading={isSubmitting}
-                  disabled={originalItem?.status === "ARCHIVED"}
+                  disabled={Boolean(photoError) || (isEdit && (!originalItem || originalItem.status === "ARCHIVED"))}
                 >
                   {isEdit ? "Simpan Perubahan" : "Simpan Barang"}
                 </Button>
