@@ -1,11 +1,17 @@
 // =====================================================================
 // services/itemService.ts
-// Layer pengambilan data barang untuk Homepage & Katalog.
+// Layer komunikasi data barang untuk halaman publik & admin.
 // Otomatis beralih antara mock data dan backend API via USE_MOCK.
 // =====================================================================
-import { CATEGORIES, queryMockItems } from "../data/mockItems";
-import type { ItemListResponse, ItemQuery } from "../types";
-import { request, toQueryString, USE_MOCK } from "./api";
+import {
+  CATEGORIES,
+  createMockItem,
+  getMockItemById,
+  queryMockItems,
+  updateMockItem,
+} from "../data/mockItems";
+import type { ItemListResponse, ItemQuery, PublicItem } from "../types";
+import { ApiError, USE_MOCK, authRequest, request, toQueryString } from "./api";
 
 function hasActiveFilter(query: ItemQuery): boolean {
   return Boolean(
@@ -25,7 +31,7 @@ export async function getCatalogItems(
 ): Promise<ItemListResponse> {
   if (USE_MOCK) {
     await new Promise((resolve) => setTimeout(resolve, 180));
-    return queryMockItems(query);
+    return queryMockItems(query, false);
   }
 
   const qs = toQueryString(query);
@@ -34,6 +40,136 @@ export async function getCatalogItems(
     : `/api/items${qs}`;
 
   return request<ItemListResponse>(endpoint, signal);
+}
+
+export async function getItemDetail(
+  id: string,
+  signal?: AbortSignal,
+): Promise<PublicItem> {
+  if (USE_MOCK) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const found = getMockItemById(id, false);
+    if (!found) {
+      throw new ApiError(404, "Barang tidak ditemukan.");
+    }
+    return found;
+  }
+
+  return request<PublicItem>(`/api/items/${encodeURIComponent(id)}`, signal);
+}
+
+export async function getAdminItems(
+  query: ItemQuery = {},
+  signal?: AbortSignal,
+): Promise<ItemListResponse> {
+  if (USE_MOCK) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return queryMockItems(query, true);
+  }
+
+  const qs = toQueryString(query);
+  return authRequest<ItemListResponse>(`/api/admin/items${qs}`, { signal });
+}
+
+export async function getAdminItemById(
+  id: string,
+  signal?: AbortSignal,
+): Promise<PublicItem> {
+  if (USE_MOCK) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const found = getMockItemById(id, true);
+    if (!found) {
+      throw new ApiError(404, "Barang tidak ditemukan.");
+    }
+    return found;
+  }
+
+  try {
+    return await getItemDetail(id, signal);
+  } catch (err) {
+    if (err instanceof ApiError && err.status === 404) {
+      const archived = await getAdminItems(
+        { status: "ARCHIVED", limit: 100 },
+        signal,
+      );
+      const match = archived.data.find((item) => item.id === id);
+      if (match) return match;
+    }
+    throw err;
+  }
+}
+
+export async function createItem(formData: FormData): Promise<PublicItem> {
+  if (USE_MOCK) {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const photo = formData.get("photo");
+    const imageUrl =
+      photo instanceof File ? URL.createObjectURL(photo) : "";
+    return createMockItem({
+      name: String(formData.get("name") ?? ""),
+      category: String(formData.get("category") ?? ""),
+      description: String(formData.get("description") ?? ""),
+      found_location: String(formData.get("found_location") ?? ""),
+      floor: formData.get("floor") ? Number(formData.get("floor")) : null,
+      found_at: String(formData.get("found_at") ?? ""),
+      image_url: imageUrl,
+    });
+  }
+
+  return authRequest<PublicItem>("/api/items", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+export async function updateItem(
+  id: string,
+  formData: FormData,
+): Promise<PublicItem> {
+  if (USE_MOCK) {
+    await new Promise((resolve) => setTimeout(resolve, 200));
+    const current = getMockItemById(id, true);
+    if (!current) throw new ApiError(404, "Barang tidak ditemukan.");
+    if (current.status === "ARCHIVED") {
+      throw new ApiError(409, "Barang yang sudah diarsipkan tidak dapat diedit.");
+    }
+    const patch: Partial<Omit<PublicItem, "id">> = {};
+    if (formData.has("name")) patch.name = String(formData.get("name"));
+    if (formData.has("category"))
+      patch.category = String(formData.get("category"));
+    if (formData.has("description"))
+      patch.description = String(formData.get("description"));
+    if (formData.has("found_location"))
+      patch.found_location = String(formData.get("found_location"));
+    if (formData.has("floor"))
+      patch.floor = Number(formData.get("floor")) || null;
+    if (formData.has("found_at"))
+      patch.found_at = String(formData.get("found_at"));
+    if (formData.has("status")) patch.status = String(formData.get("status"));
+    const photo = formData.get("photo");
+    if (photo instanceof File) {
+      patch.image_url = URL.createObjectURL(photo);
+    }
+    return updateMockItem(id, patch)!;
+  }
+
+  return authRequest<PublicItem>(`/api/items/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: formData,
+  });
+}
+
+export async function archiveItem(id: string): Promise<PublicItem> {
+  if (USE_MOCK) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const updated = updateMockItem(id, { status: "ARCHIVED" });
+    if (!updated) throw new ApiError(404, "Barang tidak ditemukan.");
+    return updated;
+  }
+
+  return authRequest<PublicItem>(`/api/items/${encodeURIComponent(id)}`, {
+    method: "DELETE",
+  });
 }
 
 export async function getCategories(signal?: AbortSignal): Promise<string[]> {

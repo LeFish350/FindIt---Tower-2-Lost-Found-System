@@ -45,3 +45,10 @@ export interface ItemQuery {
   page?: number;
   limit?: number;
 }
+
+// Balasan login admin (kontrak bagian 4)
+export interface LoginResponse {
+  access_token: string;
+  token_type: string;
+  expires_in: number;
+}

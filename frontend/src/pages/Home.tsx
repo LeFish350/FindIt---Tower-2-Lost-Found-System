@@ -2,10 +2,9 @@
 // pages/Home.tsx
 // Halaman Beranda publik FindIt Tower 2 ITS.
 // =====================================================================
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import ItemThumbnail from "../components/ItemThumbnail";
-import PublicNavbar from "../components/PublicNavbar";
+import { ItemCard, PublicNavbar, SearchBar } from "../components";
 import { CATEGORIES } from "../data/mockItems";
 import { getCatalogItems, getCategories } from "../services/itemService";
 import type { PublicItem } from "../types";
@@ -61,9 +60,8 @@ export default function Home() {
     };
   }, []);
 
-  const handleQuickSearch = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    const trimmed = quickKeyword.trim();
+  const handleQuickSearch = (keyword: string) => {
+    const trimmed = keyword.trim();
     if (trimmed) {
       navigate(`/items?keyword=${encodeURIComponent(trimmed)}`);
     } else {
@@ -84,19 +82,15 @@ export default function Home() {
             menghafal lokasi lantai dan tanggal kejadian.
           </p>
 
-          <form onSubmit={handleQuickSearch} className="hero-search-form">
-            <input
-              type="text"
-              className="input-field"
-              placeholder="Contoh: tumbler hitam, charger Lenovo, jaket almamater..."
-              value={quickKeyword}
-              onChange={(e) => setQuickKeyword(e.target.value)}
-              aria-label="Kata kunci barang hilang"
-            />
-            <button type="submit" className="btn-primary">
-              Cari Barang
-            </button>
-          </form>
+          <SearchBar
+            value={quickKeyword}
+            onChange={setQuickKeyword}
+            onSubmit={handleQuickSearch}
+            placeholder="Contoh: tumbler hitam, charger Lenovo, jaket almamater..."
+            ariaLabel="Kata kunci barang hilang"
+            buttonLabel="Cari Barang"
+            className="hero-search-form"
+          />
         </div>
       </section>
 
@@ -141,44 +135,7 @@ export default function Home() {
           ) : (
             <div className="item-grid">
               {recentItems.map((item) => (
-                <article key={item.id} className="item-card">
-                  <div className="item-window-bar">
-                    <span className="window-dots-sm" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span className="window-title">Lost & Found Tower 2</span>
-                  </div>
-
-                  <ItemThumbnail imageUrl={item.image_url} alt={item.name} />
-
-                  <div className="item-body">
-                    <div className="item-meta-top">
-                      <span className="badge-category">{item.category}</span>
-                      <span
-                        className={`badge-status status-${item.status.toLowerCase()}`}
-                      >
-                        {item.status === "AVAILABLE"
-                          ? "Belum Diambil"
-                          : "Sudah Diambil"}
-                      </span>
-                    </div>
-
-                    <h3 className="item-title">{item.name}</h3>
-                    {item.description && (
-                      <p className="item-desc">{item.description}</p>
-                    )}
-                    <p className="item-info">
-                      Lokasi: {item.found_location}
-                      {item.floor ? ` (Lantai ${item.floor})` : ""}
-                    </p>
-                    <p className="item-date">Ditemukan: {item.found_at}</p>
-                    <Link to={`/items/${item.id}`} className="btn-outline">
-                      Lihat Detail
-                    </Link>
-                  </div>
-                </article>
+                <ItemCard key={item.id} item={item} />
               ))}
             </div>
           )}

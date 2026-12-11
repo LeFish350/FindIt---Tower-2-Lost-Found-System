@@ -1,9 +1,11 @@
 // =====================================================================
 // components/PublicNavbar.tsx
 // Navigasi atas publik dengan logo retro & konfirmasi khusus admin.
+// Menggunakan komponen reusable <Navbar />.
 // =====================================================================
 import type { MouseEvent } from "react";
-import { Link, NavLink, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
+import Navbar, { type NavbarItem } from "./Navbar";
 
 export default function PublicNavbar() {
   const navigate = useNavigate();
@@ -18,48 +20,18 @@ export default function PublicNavbar() {
     }
   };
 
-  return (
-    <header className="public-navbar">
-      <div className="navbar-inner">
-        <Link to="/" className="brand-logo" aria-label="Beranda FindIt Tower 2 ITS">
-          <span className="window-dots" aria-hidden="true">
-            <i />
-            <i />
-            <i />
-          </span>
-          <span className="brand-badge">FindIt</span>
-          <span className="brand-sub">Tower 2 ITS</span>
-        </Link>
+  const links: NavbarItem[] = [
+    { label: "Beranda", to: "/", end: true },
+    { label: "Katalog Barang", to: "/items" },
+    {
+      label: "Login Admin",
+      to: "/admin/login",
+      badge: "khusus admin",
+      variant: "admin",
+      title: "Khusus Admin / Petugas Tower 2 ITS",
+      onClick: handleAdminClick,
+    },
+  ];
 
-        <nav className="nav-links" aria-label="Navigasi utama">
-          <NavLink
-            to="/"
-            end
-            className={({ isActive }) =>
-              `nav-link ${isActive ? "active" : ""}`
-            }
-          >
-            Beranda
-          </NavLink>
-          <NavLink
-            to="/items"
-            className={({ isActive }) =>
-              `nav-link ${isActive ? "active" : ""}`
-            }
-          >
-            Katalog Barang
-          </NavLink>
-          <a
-            href="/admin/login"
-            onClick={handleAdminClick}
-            className="nav-link nav-link-admin"
-            title="Khusus Admin / Petugas Tower 2 ITS"
-          >
-            <span>Login Admin</span>
-            <span className="admin-tag">khusus admin</span>
-          </a>
-        </nav>
-      </div>
-    </header>
-  );
+  return <Navbar links={links} />;
 }
