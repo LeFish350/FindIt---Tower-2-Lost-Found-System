@@ -13,7 +13,7 @@ import { resetTestDatabase } from './helpers.mjs'
 describe('Upload foto FindIt', () => {
   let root, store, server, base, token, photo, saved
   let rejectWrite = false
-  const meta = { name: 'Tumbler Hitam', category: 'Botol minum', found_location: 'Koridor', found_at: '2026-12-01' }
+  const meta = { name: 'Tumbler Hitam', category: 'Botol minum', found_location: 'Koridor', found_at: '2026-12-01', floor: '7' }
 
   function form(bytes, type = 'image/png', fields = meta, key = 'photo') {
     const body = new FormData()
@@ -86,6 +86,7 @@ describe('Upload foto FindIt', () => {
       const item = await response.json()
       assert.equal(item.name, meta.name)
       assert.equal(item.floor, 7)
+      assert.equal(item.description, 'Tutup abu-abu')
       assert.equal(item.status, 'AVAILABLE')
       assert.equal(response.headers.get('location'), '/api/items/' + item.id)
       assert.match(item.image_url, /^\/uploads\/items\/[a-f0-9-]{36}\.webp$/)
@@ -127,6 +128,21 @@ describe('Upload foto FindIt', () => {
     for (const invalid of [{ name: ' ' }, { found_at: '2026-02-30' }, { floor: '12' }]) {
       assert.equal((await upload(form(photo, 'image/png', { ...meta, ...invalid }))).status, 400)
     }
+  })
+
+  it('upload baru wajib lantai, description opsional dan nama field harus tepat', async () => {
+    const { floor, ...withoutFloor } = meta
+    const old = await readdir(join(root, 'uploads/items'))
+    for (const fields of [withoutFloor, { ...meta, floor: '' }, { ...meta, floor: '0' }, { ...meta, Description: 'salah kapital' }]) {
+      assert.equal((await upload(form(photo, 'image/png', fields))).status, 400)
+    }
+    assert.deepEqual(await readdir(join(root, 'uploads/items')), old)
+    const r = await upload(form(photo))
+    assert.equal(r.status, 201)
+    const item = await r.json()
+    assert.equal(item.description, '')
+    assert.equal(item.floor, 7)
+    assert.deepEqual(await (await fetch(base + '/api/items/' + item.id)).json(), item)
   })
 
   it('membatasi akses file publik ke foto katalog', async () => {

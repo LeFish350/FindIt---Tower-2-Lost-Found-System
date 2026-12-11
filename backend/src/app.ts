@@ -3,10 +3,10 @@ import express, { type ErrorRequestHandler } from 'express'
 import cors from 'cors'
 import { rateLimit } from 'express-rate-limit'
 import { createAuth } from './auth.js'
-import { HttpError, parseItem } from './item.js'
+import { HttpError, parseNewItem, parseItemPatch } from './item.js'
 import { parseImport } from './csv.js'
 import { parseListQuery } from './query.js'
-import { openPhotoStorage, receivePhoto } from './photo.js'
+import { openPhotoStorage, receivePhoto, receiveOptionalPhoto } from './photo.js'
 import type { ItemStore } from './store.js'
 
 const uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
@@ -31,7 +31,7 @@ export async function createApp(store: ItemStore) {
   }), express.json({ limit: '4kb' }), login)
 
   app.post('/api/items', requireAdmin, receivePhoto, async (req, res) => {
-    const item = parseItem(req.body)
+    const item = parseNewItem(req.body)
     const id = randomUUID()
     const photo = await storage.save(req.file!.buffer)
     let result
@@ -59,6 +59,42 @@ export async function createApp(store: ItemStore) {
 
   app.get('/api/admin/items', requireAdmin, async (req, res) => {
     res.json(await store.list(parseListQuery(req.query, true), true))
+  })
+
+  app.patch('/api/items/:id', requireAdmin, receiveOptionalPhoto, async (req, res) => {
+    const id = String(req.params.id)
+    if (!itemId.test(id)) throw new HttpError(404, 'Barang tidak ditemukan.')
+    const patch = parseItemPatch(req.body, Boolean(req.file))
+    const photo = req.file ? await storage.save(req.file.buffer) : undefined
+    let result
+    try {
+      result = await store.update(id, patch, res.locals.admin, photo?.url)
+    } catch (error) {
+      if (photo) {
+        if (error instanceof HttpError) {
+          // Konflik bisnis: transaksi sudah dibatalkan.
+          await photo.remove()
+        } else {
+          // COMMIT mungkin sudah berhasil meskipun koneksi terputus. Jangan hapus
+          // foto jika hasil pemeriksaan tidak diketahui atau foto sudah direferensikan.
+          const current = await store.get(id).catch(() => undefined)
+          if (current?.image_url === photo.url) {
+            res.json(current)
+            return
+          }
+          // Pada kegagalan tak terduga, pertahankan foto jika status DB tidak dapat
+          // dipastikan. File orphan dapat dibersihkan terpisah setelah rekonsiliasi.
+          if (current) await photo.remove()
+        }
+      }
+      throw error
+    }
+    if (!result) {
+      if (photo) await photo.remove()
+      throw new HttpError(404, 'Barang tidak ditemukan.')
+    }
+    // Foto lama dipertahankan: URL publik immutable mungkin masih di-cache.
+    res.json(result)
   })
 
   app.delete('/api/items/:id', requireAdmin, async (req, res) => {

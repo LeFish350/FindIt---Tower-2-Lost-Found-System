@@ -41,7 +41,7 @@ Kirim data barang menggunakan `FormData`. Browser akan membuat header `Content-T
 | `category` | Ya | Nama kategori, misalnya `Botol minum`. Maksimal 80 karakter. |
 | `found_location` | Ya | Lokasi ditemukan, misalnya `Koridor Tower 2`. Maksimal 160 karakter. |
 | `found_at` | Ya | Tanggal ditemukan dalam format `YYYY-MM-DD`. |
-| `floor` | Opsional | Bilangan bulat dari 1 sampai 11. |
+| `floor` | Wajib | Bilangan bulat dari 1 sampai 11. |
 | `description` | Opsional | Deskripsi yang boleh dilihat publik, maksimal 1.000 karakter. |
 
 Contoh untuk form React yang sudah memakai nama-nama field di atas. Panggil fungsi ini dari handler submit setelah admin login.
@@ -82,3 +82,7 @@ npm test
 ```
 
 Tes membuat penyimpanan sementara dan mencakup login, upload melalui HTTP, format asli, batas byte, kesalahan form, akses ke foto, pembersihan setelah penulisan database gagal, dan persistensi setelah koneksi dibuka kembali. Tes simulasi kegagalan database sengaja memicu respons 500. Untuk menguji dengan server PostgreSQL, arahkan `TEST_DATABASE_URL` ke database pengujian kosong khusus tes. Untuk menjalankan hasil kompilasi, gunakan `npm run build` lalu `npm start`.
+
+### Edit dan arsip (v1.1)
+
+Admin Bearer: `PATCH /api/items/:id` menggunakan multipart/form-data, hanya field yang berubah (`status` AVAILABLE/RETURNED, `description` boleh kosong, `photo` opsional). `floor` wajib 1–11 jika dikirim. `DELETE /api/items/:id` mengarsipkan tanpa menghapus foto. Impor CSV historis tetap boleh tanpa lantai/foto. Lihat `../docs/API_CONTRACT.md`.
