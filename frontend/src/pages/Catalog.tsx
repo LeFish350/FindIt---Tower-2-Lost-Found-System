@@ -4,9 +4,14 @@
 // dan filter opsional lantai, rentang tanggal, serta status.
 // =====================================================================
 import { useEffect, useState } from "react";
-import { Link, useSearchParams } from "react-router-dom";
-import ItemThumbnail from "../components/ItemThumbnail";
-import PublicNavbar from "../components/PublicNavbar";
+import { useSearchParams } from "react-router-dom";
+import {
+  Button,
+  Input,
+  ItemCard,
+  PublicNavbar,
+  SearchBar,
+} from "../components";
 import { CATEGORIES } from "../data/mockItems";
 import { useDebounce } from "../hooks/useDebounce";
 import { getCatalogItems, getCategories } from "../services/itemService";
@@ -165,19 +170,16 @@ export default function Catalog() {
         </div>
 
         <section className="search-panel" aria-label="Pencarian dan filter">
-          <div className="search-main-row">
-            <input
-              type="text"
-              className="input-field"
-              placeholder="Cari nama barang, merek, warna, atau keterangan..."
-              value={keywordInput}
-              onChange={(e) => {
-                setKeywordInput(e.target.value);
-                setPage(1);
-              }}
-              aria-label="Kata kunci pencarian"
-            />
-
+          <SearchBar
+            value={keywordInput}
+            onChange={(val) => {
+              setKeywordInput(val);
+              setPage(1);
+            }}
+            placeholder="Cari nama barang, merek, warna, atau keterangan..."
+            ariaLabel="Kata kunci pencarian"
+            className="search-main-row"
+          >
             <select
               className="select-field"
               value={category}
@@ -195,24 +197,19 @@ export default function Catalog() {
               ))}
             </select>
 
-            <button
-              type="button"
-              className="btn-secondary"
+            <Button
+              variant="secondary"
               onClick={() => setShowAdvanced((prev) => !prev)}
             >
               {showAdvanced ? "Sembunyikan Filter" : "Filter Lanjutan"}
-            </button>
+            </Button>
 
             {hasActiveFilter && (
-              <button
-                type="button"
-                className="btn-ghost"
-                onClick={handleResetFilters}
-              >
+              <Button variant="ghost" onClick={handleResetFilters}>
                 Reset
-              </button>
+              </Button>
             )}
-          </div>
+          </SearchBar>
 
           {showAdvanced && (
             <div className="advanced-filters">
@@ -236,33 +233,27 @@ export default function Catalog() {
                 </select>
               </div>
 
-              <div className="filter-group">
-                <label htmlFor="filter-date-from">Ditemukan Dari</label>
-                <input
-                  id="filter-date-from"
-                  type="date"
-                  className="input-field"
-                  value={dateFrom}
-                  onChange={(e) => {
-                    setDateFrom(e.target.value);
-                    setPage(1);
-                  }}
-                />
-              </div>
+              <Input
+                id="filter-date-from"
+                type="date"
+                label="Ditemukan Dari"
+                value={dateFrom}
+                onChange={(e) => {
+                  setDateFrom(e.target.value);
+                  setPage(1);
+                }}
+              />
 
-              <div className="filter-group">
-                <label htmlFor="filter-date-to">Sampai Tanggal</label>
-                <input
-                  id="filter-date-to"
-                  type="date"
-                  className="input-field"
-                  value={dateTo}
-                  onChange={(e) => {
-                    setDateTo(e.target.value);
-                    setPage(1);
-                  }}
-                />
-              </div>
+              <Input
+                id="filter-date-to"
+                type="date"
+                label="Sampai Tanggal"
+                value={dateTo}
+                onChange={(e) => {
+                  setDateTo(e.target.value);
+                  setPage(1);
+                }}
+              />
 
               <div className="filter-group">
                 <label htmlFor="filter-status">Status Barang</label>
@@ -299,84 +290,41 @@ export default function Catalog() {
           <div className="state-box">
             <p>Tidak ditemukan barang temuan yang sesuai dengan pencarian.</p>
             {hasActiveFilter && (
-              <button
-                type="button"
-                className="btn-primary"
-                onClick={handleResetFilters}
-              >
+              <Button variant="primary" onClick={handleResetFilters}>
                 Tampilkan Semua Barang
-              </button>
+              </Button>
             )}
           </div>
         ) : (
           <>
             <div className="item-grid">
               {items.map((item) => (
-                <article key={item.id} className="item-card">
-                  <div className="item-window-bar">
-                    <span className="window-dots-sm" aria-hidden="true">
-                      <i />
-                      <i />
-                      <i />
-                    </span>
-                    <span className="window-title">Lost & Found Tower 2</span>
-                  </div>
-
-                  <ItemThumbnail imageUrl={item.image_url} alt={item.name} />
-
-                  <div className="item-body">
-                    <div className="item-meta-top">
-                      <span className="badge-category">{item.category}</span>
-                      <span
-                        className={`badge-status status-${item.status.toLowerCase()}`}
-                      >
-                        {item.status === "AVAILABLE"
-                          ? "Belum Diambil"
-                          : "Sudah Diambil"}
-                      </span>
-                    </div>
-
-                    <h3 className="item-title">{item.name}</h3>
-                    {item.description && (
-                      <p className="item-desc">{item.description}</p>
-                    )}
-                    <p className="item-info">
-                      Lokasi: {item.found_location}
-                      {item.floor ? ` (Lantai ${item.floor})` : ""}
-                    </p>
-                    <p className="item-date">Ditemukan: {item.found_at}</p>
-                    <Link to={`/items/${item.id}`} className="btn-outline">
-                      Lihat Detail
-                    </Link>
-                  </div>
-                </article>
+                <ItemCard key={item.id} item={item} />
               ))}
             </div>
 
             {pagination.total_pages > 1 && (
               <nav className="pagination" aria-label="Navigasi halaman katalog">
-                <button
-                  type="button"
-                  className="btn-secondary"
+                <Button
+                  variant="secondary"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
                   ← Sebelumnya
-                </button>
+                </Button>
                 <span>
                   Halaman <strong>{pagination.page}</strong> dari{" "}
                   <strong>{pagination.total_pages}</strong>
                 </span>
-                <button
-                  type="button"
-                  className="btn-secondary"
+                <Button
+                  variant="secondary"
                   disabled={page >= pagination.total_pages}
                   onClick={() =>
                     setPage((p) => Math.min(pagination.total_pages, p + 1))
                   }
                 >
                   Berikutnya →
-                </button>
+                </Button>
               </nav>
             )}
           </>

@@ -74,12 +74,17 @@ function expandKeywords(rawKeyword: string): string[] {
   return Array.from(terms);
 }
 
-export function queryMockItems(query: ItemQuery = {}): ItemListResponse {
+export function queryMockItems(
+  query: ItemQuery = {},
+  includeArchived = false,
+): ItemListResponse {
   const page = Math.max(1, query.page ?? 1);
   const limit = Math.max(1, query.limit ?? 6);
   const keywords = query.keyword ? expandKeywords(query.keyword) : [];
 
-  let filtered = MOCK_ITEMS.filter((item) => item.status !== "ARCHIVED");
+  let filtered = includeArchived
+    ? [...MOCK_ITEMS]
+    : MOCK_ITEMS.filter((item) => item.status !== "ARCHIVED");
 
   if (query.category) {
     filtered = filtered.filter(
@@ -153,4 +158,41 @@ export function queryMockItems(query: ItemQuery = {}): ItemListResponse {
       total_pages,
     },
   };
+}
+
+export function getMockItemById(
+  id: string,
+  includeArchived = false,
+): PublicItem | undefined {
+  return MOCK_ITEMS.find(
+    (item) => item.id === id && (includeArchived || item.status !== "ARCHIVED"),
+  );
+}
+
+export function createMockItem(input: {
+  name: string;
+  category: string;
+  description: string;
+  found_location: string;
+  floor: number | null;
+  found_at: string;
+  image_url: string;
+}): PublicItem {
+  const created: PublicItem = {
+    id: crypto.randomUUID(),
+    status: "AVAILABLE",
+    ...input,
+  };
+  MOCK_ITEMS.unshift(created);
+  return created;
+}
+
+export function updateMockItem(
+  id: string,
+  patch: Partial<Omit<PublicItem, "id">>,
+): PublicItem | undefined {
+  const idx = MOCK_ITEMS.findIndex((item) => item.id === id);
+  if (idx === -1) return undefined;
+  MOCK_ITEMS[idx] = { ...MOCK_ITEMS[idx], ...patch };
+  return MOCK_ITEMS[idx];
 }
