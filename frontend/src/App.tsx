@@ -41,7 +41,7 @@ export default function App() {
         path="/admin/items/new"
         element={
           <ProtectedRoute>
-            <AdminItemForm />
+            <AdminItemForm key="create" />
           </ProtectedRoute>
         }
       />
@@ -49,7 +49,7 @@ export default function App() {
         path="/admin/items/:id/edit"
         element={
           <ProtectedRoute>
-            <AdminItemForm />
+            <AdminItemForm key="edit" />
           </ProtectedRoute>
         }
       />

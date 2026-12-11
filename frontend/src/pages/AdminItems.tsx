@@ -11,6 +11,7 @@ import { ApiError, resolveImageUrl } from "../services/api";
 import {
   archiveItem,
   getAdminItems,
+  getCategories,
   updateItem,
 } from "../services/itemService";
 import type { Pagination, PublicItem } from "../types";
@@ -29,6 +30,31 @@ export default function AdminItems() {
   const debouncedKeyword = useDebounce(keyword, 400);
   const [statusFilter, setStatusFilter] = useState("");
   const [page, setPage] = useState(1);
+  const [reloadVersion, setReloadVersion] = useState(0);
+  const [categories, setCategories] = useState<string[]>([]);
+  const [categoryFilter, setCategoryFilter] = useState("");
+  const [floorFilter, setFloorFilter] = useState("");
+  const [dateFrom, setDateFrom] = useState("");
+  const [dateTo, setDateTo] = useState("");
+  const hasFilters = Boolean(keyword || statusFilter || categoryFilter || floorFilter || dateFrom || dateTo);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getCategories(controller.signal).then((list) => {
+      if (!controller.signal.aborted) setCategories(list);
+    });
+    return () => controller.abort();
+  }, []);
+
+  const resetFilters = () => {
+    setKeyword("");
+    setStatusFilter("");
+    setCategoryFilter("");
+    setFloorFilter("");
+    setDateFrom("");
+    setDateTo("");
+    setPage(1);
+  };
 
   const [items, setItems] = useState<PublicItem[]>([]);
   const [pagination, setPagination] = useState<Pagination>({
@@ -42,23 +68,39 @@ export default function AdminItems() {
   const [busyId, setBusyId] = useState<string | null>(null);
 
   const loadItems = useCallback(
-    async (signal?: AbortSignal) => {
+    async (signal: AbortSignal) => {
+      let correctingPage = false;
       setIsLoading(true);
       setErrorMsg(null);
       try {
+        if (dateFrom && dateTo && dateFrom > dateTo) {
+          setErrorMsg("Tanggal akhir tidak boleh sebelum tanggal awal.");
+          return;
+        }
         const res = await getAdminItems(
           {
             keyword: debouncedKeyword.trim() || undefined,
             status: statusFilter || undefined,
+            category: categoryFilter || undefined,
+            floor: floorFilter ? Number(floorFilter) : undefined,
+            date_from: dateFrom || undefined,
+            date_to: dateTo || undefined,
             page,
             limit: 10,
           },
           signal,
         );
+        if (signal.aborted) return;
+        const lastPage = Math.max(1, res.pagination.total_pages);
+        if (page > lastPage) {
+          correctingPage = true;
+          setPage(lastPage);
+          return;
+        }
         setItems(res.data);
         setPagination(res.pagination);
       } catch (err) {
-        if ((err as Error).name === "AbortError") return;
+        if (signal.aborted || (err as Error).name === "AbortError") return;
         if (err instanceof ApiError && err.status === 401) {
           navigate("/admin/login", { replace: true });
           return;
@@ -69,17 +111,17 @@ export default function AdminItems() {
             : "Gagal memuat daftar barang admin.",
         );
       } finally {
-        setIsLoading(false);
+        if (!signal.aborted && !correctingPage) setIsLoading(false);
       }
     },
-    [debouncedKeyword, statusFilter, page, navigate],
+    [debouncedKeyword, statusFilter, categoryFilter, floorFilter, dateFrom, dateTo, page, navigate],
   );
 
   useEffect(() => {
     const controller = new AbortController();
     loadItems(controller.signal);
     return () => controller.abort();
-  }, [loadItems]);
+  }, [loadItems, reloadVersion]);
 
   const handleToggleStatus = async (item: PublicItem) => {
     const nextStatus = item.status === "AVAILABLE" ? "RETURNED" : "AVAILABLE";
@@ -88,7 +130,7 @@ export default function AdminItems() {
       const form = new FormData();
       form.set("status", nextStatus);
       await updateItem(item.id, form);
-      await loadItems();
+      setReloadVersion((v) => v + 1);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         navigate("/admin/login", { replace: true });
@@ -111,7 +153,7 @@ export default function AdminItems() {
     setBusyId(item.id);
     try {
       await archiveItem(item.id);
-      await loadItems();
+      setReloadVersion((v) => v + 1);
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
         navigate("/admin/login", { replace: true });
@@ -152,7 +194,7 @@ export default function AdminItems() {
               setKeyword(val);
               setPage(1);
             }}
-            placeholder="Cari nama barang, kategori, atau lokasi..."
+            placeholder="Cari nama barang, deskripsi, atau ciri-ciri..."
             className="search-main-row"
             showClearButton
           >
@@ -171,6 +213,37 @@ export default function AdminItems() {
               <option value="ARCHIVED">Diarsipkan</option>
             </select>
           </SearchBar>
+          <div className="advanced-filters">
+            <div className="filter-group">
+              <label htmlFor="admin-category">Kategori</label>
+              <select id="admin-category" className="select-field" value={categoryFilter}
+                onChange={(e) => { setCategoryFilter(e.target.value); setPage(1); }}>
+                <option value="">Semua Kategori</option>
+                {categories.map((cat) => <option key={cat} value={cat}>{cat}</option>)}
+              </select>
+            </div>
+            <div className="filter-group">
+              <label htmlFor="admin-floor">Lantai Tower 2</label>
+              <select id="admin-floor" className="select-field" value={floorFilter}
+                onChange={(e) => { setFloorFilter(e.target.value); setPage(1); }}>
+                <option value="">Semua Lantai</option>
+                {Array.from({ length: 11 }, (_, i) => i + 1).map((fl) => (
+                  <option key={fl} value={fl}>Lantai {fl}</option>
+                ))}
+              </select>
+            </div>
+            <div className="filter-group">
+              <label htmlFor="admin-from">Ditemukan Dari</label>
+              <input id="admin-from" type="date" className="input-field" value={dateFrom}
+                onChange={(e) => { setDateFrom(e.target.value); setPage(1); }} />
+            </div>
+            <div className="filter-group">
+              <label htmlFor="admin-to">Sampai Tanggal</label>
+              <input id="admin-to" type="date" className="input-field" value={dateTo}
+                onChange={(e) => { setDateTo(e.target.value); setPage(1); }} />
+            </div>
+          </div>
+          {hasFilters && <Button variant="ghost" onClick={resetFilters}>Reset Filter</Button>}
         </section>
 
         {!isLoading && !errorMsg && (
@@ -186,12 +259,9 @@ export default function AdminItems() {
           <div className="state-box error">{errorMsg}</div>
         ) : items.length === 0 ? (
           <div className="state-box">
-            <p>Belum ada barang yang sesuai dengan filter.</p>
-            <Button
-              variant="primary"
-              onClick={() => navigate("/admin/items/new")}
-            >
-              + Tambah Barang Pertama
+            <p>{hasFilters ? "Belum ada barang yang sesuai dengan filter." : "Belum ada barang tercatat."}</p>
+            <Button variant="primary" onClick={hasFilters ? resetFilters : () => navigate("/admin/items/new")}>
+              {hasFilters ? "Reset Filter" : "+ Tambah Barang Pertama"}
             </Button>
           </div>
         ) : (
@@ -210,7 +280,7 @@ export default function AdminItems() {
                 <tbody>
                   {items.map((item) => {
                     const isArchived = item.status === "ARCHIVED";
-                    const isBusy = busyId === item.id;
+                    const isBusy = busyId !== null;
                     const thumbSrc = resolveImageUrl(item.image_url);
 
                     return (
