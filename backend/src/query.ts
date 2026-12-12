@@ -1,6 +1,6 @@
 import { HttpError } from './item.js'
 
-export const PUBLIC_STATUSES = ['AVAILABLE', 'RETURNED'] as const
+export const PUBLIC_STATUSES = ['AVAILABLE', 'CLAIM_PENDING', 'APPROVED_FOR_PICKUP', 'RETURNED'] as const
 export const ALL_STATUSES = ['AVAILABLE', 'CLAIM_PENDING', 'APPROVED_FOR_PICKUP', 'RETURNED', 'ARCHIVED'] as const
 
 export interface ListParams {
