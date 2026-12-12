@@ -1,0 +1,397 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wireframe — Form Tambah / Edit Barang · FindIt</title>
+  <link rel="stylesheet" href="wireframes.css" />
+</head>
+<body>
+  <input type="checkbox" id="toggle-ann" class="ann-switch" />
+
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.27 6.96 8.73 5.05 8.73-5.05M12 22.08V12" /></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 8v4M12 16h.01" /></symbol>
+    <symbol id="i-archive" viewBox="0 0 24 24"><path d="M21 8v13H3V8" /><rect x="1" y="3" width="22" height="5" /><path d="M10 12h4" /></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5" /></symbol>
+  </svg>
+
+  <header class="wf-topbar">
+    <div class="wf-topbar__brand">FindIt <span>Wireframe v1.1 · Retro Sync</span></div>
+    <nav class="wf-topbar__nav" aria-label="Navigasi wireframe">
+      <a href="index.html">Ikhtisar</a>
+      <a href="item-detail.html">Detail Barang</a>
+      <a href="admin-dashboard.html">Dashboard Admin</a>
+      <a href="admin-items.html">Kelola Barang</a>
+      <a href="admin-item-form.html" class="is-active">Form Barang</a>
+    </nav>
+    <label class="wf-toggle" for="toggle-ann">
+      <span class="wf-toggle__box" aria-hidden="true"></span>
+      <span class="lbl-hide">Sembunyikan anotasi</span>
+      <span class="lbl-show">Tampilkan anotasi</span>
+    </label>
+  </header>
+
+  <main class="wf-page">
+    <div class="wf-intro">
+      <h1>Wireframe — Form Tambah / Edit Barang</h1>
+      <p>
+        Form pengelolaan barang untuk admin dengan tema Retro UI. Seluruh field pada mode tambah
+        bersifat <strong>wajib diisi</strong> kecuali <code>description</code>, dan preview foto
+        mengikuti rasio <code>1:1</code> komponen katalog. Target rute React:
+        <code>/admin/items/new</code> dan <code>/admin/items/:id/edit</code>.
+      </p>
+      <div class="wf-meta">
+        <span>PIC: Senna & Wawa</span>
+        <span>Styling: Retro UI</span>
+        <span>Aturan: Semua wajib kecuali description</span>
+        <span>Status: Diselaraskan MVP</span>
+      </div>
+    </div>
+
+    <!-- ============================ MODE TAMBAH ============================ -->
+    <section class="screen" aria-label="Wireframe form tambah barang">
+      <div class="screen__chrome">
+        <span class="screen__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="screen__url">findit.its.ac.id/admin/items/new</span>
+        <span class="screen__tag">Desktop · 1280px</span>
+        <span class="ann ann--api">POST /api/items · multipart/form-data</span>
+      </div>
+
+      <div class="screen__body screen__body--admin">
+        <div class="admin">
+          <aside class="admin__side">
+            <div class="admin__brand">
+              <span class="brand__mark">F</span>
+              <span><strong>FindIt</strong><small>Admin Tower 2</small></span>
+            </div>
+
+            <nav class="admin__nav" aria-label="Navigasi admin">
+              <a href="admin-dashboard.html"><svg class="ico"><use href="#i-grid" /></svg>Dashboard</a>
+              <a href="admin-items.html"><svg class="ico"><use href="#i-box" /></svg>Kelola Barang</a>
+              <a href="admin-item-form.html" class="is-active"><svg class="ico"><use href="#i-plus" /></svg>Tambah Barang</a>
+              <a href="#"><svg class="ico"><use href="#i-upload" /></svg>Import CSV</a>
+            </nav>
+
+            <div class="admin__user">
+              <span class="avatar">AT</span>
+              <span><strong>Admin Tower 2</strong><small>admin@findit.its.ac.id</small></span>
+              <a class="admin__logout" href="#"><svg class="ico" style="width: .8rem; height: .8rem;"><use href="#i-logout" /></svg>Keluar</a>
+            </div>
+          </aside>
+
+          <div class="admin__main">
+            <nav class="breadcrumb" aria-label="Breadcrumb">
+              <a href="admin-items.html">Kelola Barang</a><span aria-hidden="true">/</span>
+              <span aria-current="page">Tambah barang</span>
+            </nav>
+
+            <div class="admin-top">
+              <div>
+                <h2>Tambah Barang Temuan</h2>
+                <p>Semua field bertanda <span class="req">*</span> wajib diisi kecuali deskripsi. Barang langsung tampil di katalog setelah disimpan.</p>
+              </div>
+            </div>
+
+            <form class="form-grid" onsubmit="return false;">
+              <div>
+                <section class="form-section">
+                  <h3>Foto barang <span class="req">*</span> <span class="ann">item_images.image_url · wajib</span></h3>
+                  <div class="upload">
+                    <svg class="ico"><use href="#i-image" /></svg>
+                    <strong>Tarik foto ke sini atau pilih file (Wajib)</strong>
+                    <p>JPEG, PNG, atau WebP · maks. 5 MiB · maks. 40 MP · dipratinjau rasio 1:1</p>
+                    <p style="margin-top: .5rem;"><span class="btn btn--sm">Pilih foto</span></p>
+                  </div>
+                  <p class="hint">
+                    Foto publik; jangan unggah foto yang menampilkan data sensitif/pribadi.
+                  </p>
+                </section>
+
+                <section class="form-section">
+                  <h3>Informasi barang</h3>
+
+                  <div class="field">
+                    <label class="label" for="name">Nama barang <span class="req">*</span> <span class="ann">items.name</span></label>
+                    <input class="input" id="name" type="text" maxlength="120" required placeholder="Contoh: Tumbler hitam" />
+                    <p class="hint">Wajib, maks. 120 karakter. Tulis nama barang yang jelas.</p>
+                  </div>
+
+                  <div class="form-row">
+                    <div class="field">
+                      <label class="label" for="category">Kategori <span class="req">*</span> <span class="ann">GET /api/categories</span></label>
+                      <select class="select" id="category" required>
+                        <option value="">Pilih kategori…</option>
+                        <option>Botol minum</option>
+                        <option>Elektronik</option>
+                        <option>Dokumen</option>
+                        <option>Kunci</option>
+                        <option>Pakaian</option>
+                        <option>Aksesoris</option>
+                        <option>Tas</option>
+                        <option>Alat tulis</option>
+                      </select>
+                      <p class="hint">Wajib. Opsi kategori diambil dari endpoint database.</p>
+                    </div>
+                    <div class="field">
+                      <label class="label" for="found_at">Tanggal ditemukan <span class="req">*</span> <span class="ann">items.found_at</span></label>
+                      <input class="input" id="found_at" type="date" required />
+                      <p class="hint">Wajib, format <code>YYYY-MM-DD</code>.</p>
+                    </div>
+                  </div>
+
+                  <div class="form-row" style="margin-top: .7rem;">
+                    <div class="field">
+                      <label class="label" for="location">Lokasi ditemukan <span class="req">*</span> <span class="ann">items.found_location</span></label>
+                      <input class="input" id="location" type="text" maxlength="160" required placeholder="Contoh: Koridor Tower 2" />
+                      <p class="hint">Wajib, maks. 160 karakter.</p>
+                    </div>
+                    <div class="field">
+                      <label class="label" for="floor">Lantai <span class="req">*</span> <span class="ann">items.floor · 1–11</span></label>
+                      <select class="select" id="floor" required>
+                        <option value="">Pilih lantai (1–11)…</option>
+                        <option>1</option><option>2</option><option>3</option><option>4</option>
+                        <option>5</option><option>6</option><option>7</option><option>8</option>
+                        <option>9</option><option>10</option><option>11</option>
+                      </select>
+                      <p class="hint">Wajib diisi saat input barang baru (integer 1–11).</p>
+                    </div>
+                  </div>
+
+                  <div class="field" style="margin-top: .7rem;">
+                    <label class="label" for="description">Deskripsi (Opsional) <span class="ann">items.description</span></label>
+                    <textarea class="textarea" id="description" maxlength="1000" placeholder="Warna, merek, ciri khusus… (boleh dikosongkan)"></textarea>
+                    <p class="hint">Satu-satunya field opsional, maks. 1000 karakter.</p>
+                  </div>
+
+                  <div class="field" style="margin-top: .7rem;">
+                    <label class="label" for="status">Status awal barang <span class="ann">items.status</span></label>
+                    <select class="select input--readonly" id="status" disabled>
+                      <option>Tersedia (AVAILABLE)</option>
+                    </select>
+                    <p class="hint">
+                      Saat menambah barang, status otomatis <strong>AVAILABLE</strong> dari backend.
+                      <span class="ann ann--ui">jangan kirim status saat create</span>
+                    </p>
+                  </div>
+                </section>
+
+                <div class="form-actions">
+                  <a class="btn btn--ghost" href="admin-items.html">Batal</a>
+                  <button class="btn btn--primary" type="submit"><svg class="ico"><use href="#i-check" /></svg>Simpan barang</button>
+                  <span class="ann ann--ui">tombol nonaktif saat menyimpan</span>
+                </div>
+              </div>
+
+              <aside class="form-aside">
+                <section class="form-section">
+                  <h3>Pratinjau kartu katalog (1:1)</h3>
+                  <div class="preview-card">
+                    <div class="preview-card__bar">
+                      <span>Lost & Found Tower 2</span>
+                      <span>1:1</span>
+                    </div>
+                    <div class="preview-card__media">FOTO BARANG · 1:1</div>
+                    <div class="preview-card__body">
+                      <div class="preview-card__foot" style="margin-top: 0; margin-bottom: .35rem;">
+                        <span class="badge badge--blue">Botol minum</span>
+                        <span class="badge badge--green">Belum Diambil</span>
+                      </div>
+                      <h4>Tumbler hitam</h4>
+                      <p>Lokasi: Koridor Tower 2 (Lantai 7)</p>
+                      <p>Ditemukan: 2026-12-08</p>
+                    </div>
+                  </div>
+                  <p class="hint" style="margin-top: .45rem;">Pratinjau mengikuti gaya retro kartu katalog dengan rasio foto <code>1:1</code>.</p>
+                </section>
+
+                <section class="form-section">
+                  <h3>Pemetaan field</h3>
+                  <ul class="mapping">
+                    <li><span>Foto <span class="req">*</span></span><code>photo (multipart)</code></li>
+                    <li><span>Nama <span class="req">*</span></span><code>items.name</code></li>
+                    <li><span>Kategori <span class="req">*</span></span><code>categories.name</code></li>
+                    <li><span>Lokasi <span class="req">*</span></span><code>items.found_location</code></li>
+                    <li><span>Lantai <span class="req">*</span></span><code>items.floor</code></li>
+                    <li><span>Tanggal <span class="req">*</span></span><code>items.found_at</code></li>
+                    <li><span>Deskripsi (Opsional)</span><code>items.description</code></li>
+                  </ul>
+                </section>
+
+                <section class="form-section">
+                  <h3><svg class="ico" style="vertical-align: -.15rem; color: var(--yellow-500);"><use href="#i-alert" /></svg> Catatan validasi</h3>
+                  <p class="hint">
+                    Semua field wajib kecuali deskripsi. Error 400 per field ditampilkan di bawah
+                    input; 401/403 kembali ke halaman login admin; 413/415 tampilkan pesan pada area foto.
+                  </p>
+                </section>
+              </aside>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================= MODE EDIT ============================= -->
+    <h2 class="sec-title">Varian — mode edit</h2>
+    <section class="screen" aria-label="Wireframe form edit barang">
+      <div class="screen__chrome">
+        <span class="screen__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="screen__url">findit.its.ac.id/admin/items/4a80af55-553b-4485-a1bd-7ea2d5da521b/edit</span>
+        <span class="screen__tag">Sama · field terisi</span>
+        <span class="ann ann--todo">PATCH /api/items/:id (dikerjakan Mahrinza)</span>
+      </div>
+
+      <div class="screen__body">
+        <div class="panel">
+          <div class="panel__head">
+            <div>
+              <h3 style="margin-bottom: .1rem;">Edit Barang — Tumbler hitam</h3>
+              <span class="small muted">Endpoint <code>PATCH /api/items/:id</code> sedang disiapkan Mahrinza</span>
+            </div>
+            <a class="btn btn--ghost btn--sm" href="admin-items.html">← Kembali</a>
+          </div>
+          <div class="panel__body">
+            <div class="form-grid">
+              <div>
+                <div class="form-row">
+                  <div class="field">
+                    <label class="label" for="edit-name">Nama barang <span class="req">*</span> <span class="ann">items.name</span></label>
+                    <input class="input" id="edit-name" type="text" value="Tumbler hitam" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="edit-cat">Kategori <span class="req">*</span> <span class="ann">categories.name</span></label>
+                    <select class="select" id="edit-cat">
+                      <option selected>Botol minum</option>
+                      <option>Elektronik</option>
+                      <option>Dokumen</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row" style="margin-top: .7rem;">
+                  <div class="field">
+                    <label class="label" for="edit-loc">Lokasi ditemukan <span class="req">*</span> <span class="ann">items.found_location</span></label>
+                    <input class="input" id="edit-loc" type="text" value="Koridor Tower 2" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="edit-floor">Lantai <span class="req">*</span> <span class="ann">items.floor</span></label>
+                    <select class="select" id="edit-floor">
+                      <option>1</option><option>2</option><option>3</option><option>4</option>
+                      <option>5</option><option>6</option><option selected>7</option><option>8</option>
+                      <option>9</option><option>10</option><option>11</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-row" style="margin-top: .7rem;">
+                  <div class="field">
+                    <label class="label" for="edit-date">Tanggal ditemukan <span class="req">*</span> <span class="ann">items.found_at</span></label>
+                    <input class="input" id="edit-date" type="date" value="2026-12-08" />
+                  </div>
+                  <div class="field">
+                    <label class="label" for="edit-status">Status <span class="ann">items.status</span></label>
+                    <select class="select" id="edit-status">
+                      <option selected>Tersedia (AVAILABLE)</option>
+                      <option>Sudah diambil (RETURNED)</option>
+                    </select>
+                    <p class="hint">Ubah antara <strong>Tersedia (AVAILABLE)</strong> dan <strong>Sudah diambil (RETURNED)</strong>; pengarsipan lewat tombol “Arsipkan”.</p>
+                  </div>
+                </div>
+
+                <div class="field" style="margin-top: .7rem;">
+                  <label class="label" for="edit-desc">Deskripsi (Opsional) <span class="ann">items.description</span></label>
+                  <textarea class="textarea" id="edit-desc">Tumbler stainless hitam dengan stiker kecil di bagian tutup.</textarea>
+                </div>
+
+                <div class="field">
+                  <label class="label">Foto barang (1:1) <span class="ann">item_images.image_url</span></label>
+                  <div class="spread" style="justify-content: flex-start;">
+                    <span class="thumb" style="width: 4.5rem; height: 4.5rem; aspect-ratio: 1/1;">1:1</span>
+                    <div>
+                      <span class="btn btn--sm">Ganti foto</span>
+                      <p class="hint" style="margin-top: .25rem;">Kosongkan jika foto tidak diubah. Foto baru akan menggantikan URL lama.</p>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="readonly-box" style="margin-top: .7rem;">
+                  <dl>
+                    <dt>ID barang</dt><dd>4a80af55-553b-4485-a1bd-7ea2d5da521b</dd>
+                    <dt>Status saat ini</dt><dd>AVAILABLE</dd>
+                  </dl>
+                </div>
+
+                <div class="form-actions">
+                  <span class="form-actions__left">
+                    <a class="btn btn--danger btn--sm" href="#"><svg class="ico" style="width: .8rem; height: .8rem;"><use href="#i-archive" /></svg>Arsipkan barang</a>
+                  </span>
+                  <a class="btn btn--ghost" href="admin-items.html">Batal</a>
+                  <button class="btn btn--primary" type="submit"><svg class="ico"><use href="#i-check" /></svg>Simpan perubahan</button>
+                </div>
+              </div>
+
+              <aside class="form-aside">
+                <section class="form-section">
+                  <h3>Catatan mode edit</h3>
+                  <ul class="hint" style="padding-left: 1rem; margin: 0;">
+                    <li>Endpoint <code>PATCH /api/items/:id</code> sedang dikerjakan Mahrinza pada backend.</li>
+                    <li>Foto tidak dikirim → foto lama tetap dipertahankan.</li>
+                    <li>Barang berstatus <code>ARCHIVED</code> tidak dapat diedit (409).</li>
+                  </ul>
+                </section>
+
+                <section class="form-section">
+                  <h3>Konfirmasi arsip</h3>
+                  <div class="callout callout--warn">
+                    <svg class="ico"><use href="#i-alert" /></svg>
+                    <p>
+                      “Arsipkan Tumbler hitam?” Barang tidak tampil di katalog publik, tetapi
+                      tetap terlihat di daftar admin.
+                    </p>
+                  </div>
+                  <div class="form-actions" style="justify-content: flex-start; border-top: 0; margin-top: .5rem; padding-top: 0;">
+                    <span class="btn btn--sm">Batal</span>
+                    <span class="btn btn--danger btn--sm">Ya, arsipkan</span>
+                    <span class="ann ann--api">DELETE /api/items/:id</span>
+                  </div>
+                </section>
+              </aside>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="sec-title">Catatan implementasi</h2>
+    <div class="note note--warn">
+      <ul>
+        <li>
+          Gunakan <code>FormData</code> (multipart) saat submit tambah barang:
+          <code>name, category, found_location, found_at, floor, photo</code> (semua wajib) serta
+          <code>description</code> (opsional). Jangan kirim <code>id</code>, <code>image_url</code>,
+          atau <code>status</code> saat create.
+        </li>
+        <li>
+          Opsi kategori pada form wajib diambil dari <code>GET /api/categories</code> saat
+          terhubung ke backend asli agar sesuai nama kategori di database.
+        </li>
+        <li>
+          Komponen form tambah & edit dapat dibuat reusable dengan membedakan prop
+          <code>mode="create" | "edit"</code> (pada mode edit, foto bersifat opsional jika tidak diganti).
+        </li>
+      </ul>
+    </div>
+
+    <footer class="wf-foot">
+      <span>Sumber: <code>items</code>, <code>categories</code>, <code>item_images</code> · <code>POST/PATCH/DELETE /api/items</code></span>
+      <span>FindIt · Wireframe UI/UX · Senna & Wawa</span>
+    </footer>
+  </main>
+</body>
+</html>

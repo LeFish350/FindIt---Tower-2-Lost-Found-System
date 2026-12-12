@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wireframe FindIt — Ikhtisar</title>
+  <link rel="stylesheet" href="wireframes.css" />
+</head>
+<body>
+  <input type="checkbox" id="toggle-ann" class="ann-switch" />
+
+  <header class="wf-topbar">
+    <div class="wf-topbar__brand">FindIt <span>Wireframe v1.1 · Retro Sync</span></div>
+    <nav class="wf-topbar__nav" aria-label="Navigasi wireframe">
+      <a href="index.html" class="is-active">Ikhtisar</a>
+      <a href="item-detail.html">Detail Barang</a>
+      <a href="admin-dashboard.html">Dashboard Admin</a>
+      <a href="admin-items.html">Kelola Barang</a>
+      <a href="admin-item-form.html">Form Barang</a>
+    </nav>
+    <label class="wf-toggle" for="toggle-ann">
+      <span class="wf-toggle__box" aria-hidden="true"></span>
+      <span class="lbl-hide">Sembunyikan anotasi</span>
+      <span class="lbl-show">Tampilkan anotasi</span>
+    </label>
+  </header>
+
+  <main class="wf-page">
+    <section class="hero">
+      <h1>Wireframe FindIt — Retro UI Sync</h1>
+      <p>
+        Rancangan layar untuk <strong>halaman detail barang</strong>, <strong>dashboard admin</strong>,
+        dan <strong>pengelolaan barang</strong> (daftar + form tambah/edit) yang telah
+        diselaraskan dengan tema <strong>Retro UI</strong> publik, rasio foto <code>1:1</code>,
+        serta ruang lingkup MVP tim FindIt Tower 2 ITS.
+      </p>
+      <div class="wf-meta">
+        <span>PIC: Senna & Wawa</span>
+        <span>Styling: Retro UI</span>
+        <span>Versi: v1.1 · Diselaraskan MVP</span>
+        <span>Status: Siap Implementasi React</span>
+      </div>
+    </section>
+
+    <h2 class="sec-title">Cara membaca anotasi</h2>
+    <div class="legend">
+      <span class="legend__item"><span class="legend__swatch"></span> Kolom database (mis. <code>items.name</code>)</span>
+      <span class="legend__item"><span class="legend__swatch legend__swatch--api"></span> Endpoint API</span>
+      <span class="legend__item"><span class="legend__swatch legend__swatch--ui"></span> Perilaku / validasi UI</span>
+      <span class="legend__item"><span class="legend__swatch legend__swatch--todo"></span> Sedang dikerjakan / Post-MVP</span>
+    </div>
+
+    <h2 class="sec-title">Layar wireframe</h2>
+    <div class="screen-cards">
+      <a class="screen-card" href="item-detail.html">
+        <div class="mini-wire mini-wire--detail" aria-hidden="true">
+          <i class="ph"></i><i></i><i></i><i></i>
+        </div>
+        <div class="screen-card__top">
+          <span class="screen-card__num">01</span>
+          <h3>Detail Barang (publik)</h3>
+        </div>
+        <p>Halaman <code>/items/:id</code> dengan frame retro & foto <code>1:1</code> tanpa login user umum.</p>
+        <ul>
+          <li>Foto 1:1 + placeholder retro bila kosong</li>
+          <li>Status Belum Diambil / Sudah Diambil</li>
+          <li>Instruksi pengambilan langsung di Tower 2</li>
+        </ul>
+      </a>
+
+      <a class="screen-card" href="admin-dashboard.html">
+        <div class="mini-wire mini-wire--dash" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="screen-card__top">
+          <span class="screen-card__num">02</span>
+          <h3>Dashboard Admin</h3>
+        </div>
+        <p>Halaman <code>/admin</code>: ringkasan 4 angka kunci dan tabel barang terbaru.</p>
+        <ul>
+          <li>Total, Tersedia, Sudah Diambil, Diarsipkan</li>
+          <li>Tabel barang terbaru dengan thumbnail 1:1</li>
+          <li>Akses cepat tambah barang & kelola barang</li>
+        </ul>
+      </a>
+
+      <a class="screen-card" href="admin-items.html">
+        <div class="mini-wire mini-wire--table" aria-hidden="true">
+          <i></i><i></i><i></i><i></i><i></i>
+        </div>
+        <div class="screen-card__top">
+          <span class="screen-card__num">03</span>
+          <h3>Kelola Barang (tabel)</h3>
+        </div>
+        <p>Halaman <code>/admin/items</code>: cari, filter kategori API, edit, dan arsipkan data.</p>
+        <ul>
+          <li>Filter status AVAILABLE, RETURNED, ARCHIVED</li>
+          <li>Kategori dari <code>GET /api/categories</code></li>
+          <li>Aksi edit & soft archive</li>
+        </ul>
+      </a>
+
+      <a class="screen-card" href="admin-item-form.html">
+        <div class="mini-wire mini-wire--form" aria-hidden="true">
+          <i></i><i></i><i></i><i></i>
+        </div>
+        <div class="screen-card__top">
+          <span class="screen-card__num">04</span>
+          <h3>Form Tambah / Edit Barang</h3>
+        </div>
+        <p>Halaman <code>/admin/items/new</code> & <code>/admin/items/:id/edit</code> dengan preview kartu 1:1.</p>
+        <ul>
+          <li>Semua field wajib kecuali <code>description</code></li>
+          <li>Preview kartu katalog retro rasio 1:1</li>
+          <li>Mode edit terhubung ke PATCH (Mahrinza)</li>
+        </ul>
+      </a>
+    </div>
+
+    <h2 class="sec-title">Kesepakatan penyelarasan MVP</h2>
+    <div class="note note--warn">
+      <h3>6 Penyesuaian Utama untuk Implementasi React</h3>
+      <ul>
+        <li><strong>Tema Visual:</strong> Seluruh halaman detail & admin mengikuti gaya Retro UI publik (palet krem, border hitam tegas, hard shadow).</li>
+        <li><strong>Validasi Form Tambah Barang:</strong> Seluruh field wajib diisi (foto, nama, kategori, lokasi, lantai, tanggal) kecuali <code>description</code>.</li>
+        <li><strong>Rasio Foto 1:1:</strong> Preview kartu katalog pada form dan foto detail barang memakai rasio <code>1:1</code> melalui <code>ItemThumbnail</code>.</li>
+        <li><strong>Fokus Status MVP:</strong> Hanya menggunakan 3 status: <code>AVAILABLE</code> (Tersedia / Belum Diambil), <code>RETURNED</code> (Sudah Diambil), dan <code>ARCHIVED</code> (Diarsipkan).</li>
+        <li><strong>Fitur Lanjutan (Post-MVP):</strong> Klaim online, login user umum, dan activity log ditunda ke iterasi lanjutan.</li>
+        <li><strong>Endpoint Edit Barang:</strong> <code>PATCH /api/items/:id</code> sedang dikerjakan oleh Mahrinza pada backend.</li>
+      </ul>
+    </div>
+
+    <footer class="wf-foot">
+      <span>FindIt — Tower 2 Lost & Found System · Wireframe UI/UX</span>
+      <span>Diselaraskan oleh Wawa & Senna</span>
+    </footer>
+  </main>
+</body>
+</html>

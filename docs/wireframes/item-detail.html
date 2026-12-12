@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wireframe — Detail Barang · FindIt</title>
+  <link rel="stylesheet" href="wireframes.css" />
+</head>
+<body>
+  <input type="checkbox" id="toggle-ann" class="ann-switch" />
+
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" /><path d="m21 21-4.35-4.35" /></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0Z" /><circle cx="12" cy="10" r="3" /></symbol>
+    <symbol id="i-building" viewBox="0 0 24 24"><path d="M3 21h18" /><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16" /><path d="M9 7h.01M9 11h.01M9 15h.01M15 7h.01M15 11h.01M15 15h.01" /></symbol>
+    <symbol id="i-calendar" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2" /><path d="M16 2v4M8 2v4M3 10h18" /></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /><path d="M12 6v6l4 2" /></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z" /></symbol>
+    <symbol id="i-left" viewBox="0 0 24 24"><path d="M19 12H5M12 19l-7-7 7-7" /></symbol>
+  </svg>
+
+  <header class="wf-topbar">
+    <div class="wf-topbar__brand">FindIt <span>Wireframe v1.1 · Retro Sync</span></div>
+    <nav class="wf-topbar__nav" aria-label="Navigasi wireframe">
+      <a href="index.html">Ikhtisar</a>
+      <a href="item-detail.html" class="is-active">Detail Barang</a>
+      <a href="admin-dashboard.html">Dashboard Admin</a>
+      <a href="admin-items.html">Kelola Barang</a>
+      <a href="admin-item-form.html">Form Barang</a>
+    </nav>
+    <label class="wf-toggle" for="toggle-ann">
+      <span class="wf-toggle__box" aria-hidden="true"></span>
+      <span class="lbl-hide">Sembunyikan anotasi</span>
+      <span class="lbl-show">Tampilkan anotasi</span>
+    </label>
+  </header>
+
+  <main class="wf-page">
+    <div class="wf-intro">
+      <h1>Wireframe — Halaman Detail Barang</h1>
+      <p>
+        Halaman publik untuk mengevaluasi satu barang temuan sebelum mengambilnya ke pos
+        layanan Tower 2. Seluruh field berasal dari <code>PublicItem</code>
+        (<code>GET /api/items/:id</code>); data privat tidak ditampilkan. Target rute React:
+        <code>/items/:id</code>.
+      </p>
+      <div class="wf-meta">
+        <span>PIC: Senna & Wawa</span>
+        <span>Styling: Retro UI</span>
+        <span>Lingkup: publik (tanpa login)</span>
+        <span>Status: Diselaraskan MVP</span>
+      </div>
+    </div>
+
+    <section class="screen" aria-label="Wireframe desktop halaman detail barang">
+      <div class="screen__chrome">
+        <span class="screen__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="screen__url">findit.its.ac.id/items/4a80af55-553b-4485-a1bd-7ea2d5da521b</span>
+        <span class="screen__tag">Desktop · 1280px</span>
+        <span class="ann ann--api">GET /api/items/:id</span>
+      </div>
+
+      <div class="screen__body">
+        <div class="pub-nav">
+          <span class="brand"><span class="brand__mark">F</span><span>FindIt<small>Tower 2 Lost & Found</small></span></span>
+          <nav class="pub-nav__links" aria-label="Navigasi publik">
+            <a href="#">Beranda</a>
+            <a href="#" class="is-active">Katalog</a>
+          </nav>
+          <div class="pub-nav__actions">
+            <a class="btn btn--ghost btn--sm" href="#"><svg class="ico"><use href="#i-search" /></svg>Cari barang</a>
+            <a class="btn btn--primary btn--sm" href="#">Login Admin</a>
+          </div>
+        </div>
+
+        <div style="padding: 0.9rem;">
+          <nav class="breadcrumb" aria-label="Breadcrumb">
+            <a href="#">Beranda</a><span aria-hidden="true">/</span>
+            <a href="#">Katalog</a><span aria-hidden="true">/</span>
+            <span aria-current="page">Tumbler hitam</span>
+          </nav>
+
+          <article class="detail-grid">
+            <div class="detail-media">
+              <div class="window-bar-sm">
+                <span>Lost & Found Tower 2</span>
+                <span>1:1</span>
+              </div>
+              <div class="detail-photo"><span>FOTO BARANG · RASIO 1:1</span></div>
+              <p class="detail-caption">
+                Sumber: <code>item_images.image_url</code> · rasio 1:1 · tampilkan placeholder retro bila kosong/gagal dimuat
+              </p>
+            </div>
+
+            <div class="detail-body">
+              <div class="badges">
+                <span class="badge badge--green">Belum Diambil</span>
+                <span class="ann">items.status = AVAILABLE</span>
+                <span class="badge badge--blue">Botol minum</span>
+                <span class="ann">categories.name</span>
+              </div>
+
+              <h2>Tumbler hitam <span class="ann">items.name</span></h2>
+              <p class="lead">
+                Tumbler stainless hitam dengan stiker kecil di bagian tutup.
+                <span class="ann">items.description</span>
+              </p>
+
+              <div class="info-grid">
+                <div class="info-tile">
+                  <svg class="ico"><use href="#i-pin" /></svg>
+                  <span><b>Lokasi ditemukan <span class="ann">items.found_location</span></b><strong>Koridor Tower 2</strong></span>
+                </div>
+                <div class="info-tile">
+                  <svg class="ico"><use href="#i-building" /></svg>
+                  <span><b>Lantai <span class="ann">items.floor</span></b><strong>Lantai 7</strong></span>
+                </div>
+                <div class="info-tile">
+                  <svg class="ico"><use href="#i-calendar" /></svg>
+                  <span><b>Tanggal ditemukan <span class="ann">items.found_at</span></b><strong>8 Desember 2026</strong></span>
+                </div>
+                <div class="info-tile">
+                  <svg class="ico"><use href="#i-clock" /></svg>
+                  <span><b>Status barang <span class="ann">items.status</span></b><strong>Belum Diambil (AVAILABLE)</strong></span>
+                </div>
+              </div>
+
+              <div class="callout">
+                <svg class="ico" style="color: var(--teal-700);"><use href="#i-shield" /></svg>
+                <p>
+                  <strong>Cara Pengambilan Barang (MVP):</strong>
+                  Mahasiswa/pengunjung tidak perlu login. Silakan datang langsung ke meja layanan
+                  Tower 2 ITS dengan menyebutkan ID barang serta menunjukkan bukti kepemilikan
+                  kepada petugas.
+                  <span class="ann ann--ui">tanpa login user umum</span>
+                </p>
+              </div>
+
+              <div class="detail-actions">
+                <a class="btn btn--primary" href="#"><svg class="ico"><use href="#i-left" /></svg>Kembali ke katalog</a>
+              </div>
+
+              <p class="meta-line">
+                ID barang: <code>4a80af55-553b-4485-a1bd-7ea2d5da521b</code>
+                <span class="ann">items.id</span>
+              </p>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="sec-title">Varian state halaman detail</h2>
+    <div class="variant-grid">
+      <article class="variant">
+        <h3><span class="badge badge--green">Belum Diambil</span> Status AVAILABLE</h3>
+        <p>
+          Barang masih tersimpan di pos layanan Tower 2 dan dapat diambil pemilik dengan
+          menunjukkan ciri khusus/bukti kepemilikan ke petugas.
+        </p>
+        <span class="ann">items.status = AVAILABLE</span>
+      </article>
+
+      <article class="variant">
+        <h3><span class="badge badge--blue">Sudah Diambil</span> Status RETURNED</h3>
+        <p>
+          Barang tetap dapat dilihat di riwayat katalog publik dengan badge biru
+          <strong>Sudah Diambil</strong> sebagai informasi bahwa barang telah kembali ke pemiliknya.
+        </p>
+        <span class="ann">items.status = RETURNED</span>
+      </article>
+
+      <article class="variant">
+        <h3><span class="badge badge--red">404</span> Arsip / tidak ditemukan</h3>
+        <p>
+          Barang berstatus <code>ARCHIVED</code> disembunyikan dari publik dan mengembalikan
+          halaman 404 dengan tombol kembali ke katalog.
+        </p>
+        <a class="btn btn--ghost btn--sm" href="#">Kembali ke katalog</a>
+        <span class="ann ann--ui">status 404 + pesan</span>
+      </article>
+
+      <article class="variant">
+        <h3><span class="badge badge--gray">Fitur Lanjutan</span> Klaim Online & Login Mahasiswa</h3>
+        <p>
+          Pengajuan klaim online (<code>POST /api/claims</code>) dan autentikasi pengguna umum
+          ditunda ke iterasi lanjutan setelah rilis MVP.
+        </p>
+        <span class="ann ann--todo">post-MVP</span>
+      </article>
+    </div>
+
+    <h2 class="sec-title">Catatan implementasi</h2>
+    <div class="note">
+      <ul>
+        <li>
+          Komponen yang sudah tersedia: <code>PublicNavbar</code>, <code>ItemThumbnail</code>
+          (rasio <code>1:1</code> + placeholder retro), dan styling di <code>public.css</code>.
+        </li>
+        <li>
+          Status publik hanya memakai dua label: <code>AVAILABLE</code> → <strong>Belum Diambil</strong>
+          dan <code>RETURNED</code> → <strong>Sudah Diambil</strong>. Barang <code>ARCHIVED</code>
+          otomatis 404.
+        </li>
+        <li>
+          <code>floor = null</code> (pada data lama hasil impor CSV) ditampilkan
+          “Tidak dicatat”; <code>description = ""</code> diganti teks fallback.
+        </li>
+        <li>Pada layar < 960px, kotak foto 1:1 dan panel informasi ditumpuk vertikal.</li>
+      </ul>
+    </div>
+
+    <footer class="wf-foot">
+      <span>Sumber data: <code>items</code>, <code>categories</code>, <code>item_images</code> · <code>GET /api/items/:id</code></span>
+      <span>FindIt · Wireframe UI/UX · Senna & Wawa</span>
+    </footer>
+  </main>
+</body>
+</html>

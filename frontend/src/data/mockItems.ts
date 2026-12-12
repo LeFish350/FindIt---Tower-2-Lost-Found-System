@@ -1,8 +1,11 @@
 // =====================================================================
 // data/mockItems.ts
-// Data dummy barang temuan Tower 2 ITS (3 item sesuai denah Tower 2).
+// Data dummy barang temuan Tower 2 ITS (wajib dilengkapi foto).
 // =====================================================================
 import type { ItemListResponse, ItemQuery, PublicItem } from "../types";
+import dummyTumblerImg from "./dummy_tumbler.jpeg";
+import dummyCasImg from "./dummy_cas.jpeg";
+import dummyJaketImg from "./dummy_jaket.jpeg";
 
 export const CATEGORIES: string[] = [
   "Botol Minum",
@@ -25,36 +28,36 @@ const SYNONYM_MAP: Record<string, string[]> = {
 export const MOCK_ITEMS: PublicItem[] = [
   {
     id: "00000000-0000-4000-8000-000000000001",
-    name: "Tumbler Corkcicle Hitam Doff 475ml",
+    name: "Tumbler Powcan 720 Ml",
     category: "Botol Minum",
-    description: "Tumbler warna hitam polos, ada stiker kecil di bagian bawah.",
+    description: "Tumbler warna krem, ada penyok di bagian bawah.",
     found_location: "Ruang Kelas 702",
     floor: 7,
     found_at: "2026-12-07",
     status: "AVAILABLE",
-    image_url: "",
+    image_url: dummyTumblerImg,
   },
   {
     id: "00000000-0000-4000-8000-000000000002",
-    name: "Charger Laptop Lenovo Type-C 65W",
+    name: "Charger Lightning Iphone",
     category: "Elektronik",
-    description: "Adaptor charger warna hitam tertinggal di stopkontak meja tengah.",
-    found_location: "Area Belajar Lantai 5",
+    description: "Ada aksesoris babi dan warnanya hitam, kabelnya pink tertinggal di lorong dekat 505.",
+    found_location: "Lantai 5 Lorong 505",
     floor: 5,
     found_at: "2026-12-06",
     status: "RETURNED",
-    image_url: "",
+    image_url: dummyCasImg,
   },
   {
     id: "00000000-0000-4000-8000-000000000003",
-    name: "Jaket Almamater ITS Ukuran L",
+    name: "Jaket UKM Cyber Security ITS",
     category: "Aksesoris & Pribadi",
-    description: "Tertinggal di kursi barisan tengah sisi kanan setelah seminar.",
-    found_location: "Auditorium Lantai 11",
-    floor: 11,
+    description: "Tertinggal di kursi belakang Lab. SOC Teknologi Informasi.",
+    found_location: "Lab SOC Teknologi Informasi",
+    floor: 9,
     found_at: "2026-12-08",
     status: "AVAILABLE",
-    image_url: "",
+    image_url: dummyJaketImg,
   },
 ];
 
@@ -71,12 +74,17 @@ function expandKeywords(rawKeyword: string): string[] {
   return Array.from(terms);
 }
 
-export function queryMockItems(query: ItemQuery = {}): ItemListResponse {
+export function queryMockItems(
+  query: ItemQuery = {},
+  includeArchived = false,
+): ItemListResponse {
   const page = Math.max(1, query.page ?? 1);
   const limit = Math.max(1, query.limit ?? 6);
   const keywords = query.keyword ? expandKeywords(query.keyword) : [];
 
-  let filtered = MOCK_ITEMS.filter((item) => item.status !== "ARCHIVED");
+  let filtered = includeArchived
+    ? [...MOCK_ITEMS]
+    : MOCK_ITEMS.filter((item) => item.status !== "ARCHIVED");
 
   if (query.category) {
     filtered = filtered.filter(
@@ -150,4 +158,41 @@ export function queryMockItems(query: ItemQuery = {}): ItemListResponse {
       total_pages,
     },
   };
+}
+
+export function getMockItemById(
+  id: string,
+  includeArchived = false,
+): PublicItem | undefined {
+  return MOCK_ITEMS.find(
+    (item) => item.id === id && (includeArchived || item.status !== "ARCHIVED"),
+  );
+}
+
+export function createMockItem(input: {
+  name: string;
+  category: string;
+  description: string;
+  found_location: string;
+  floor: number | null;
+  found_at: string;
+  image_url: string;
+}): PublicItem {
+  const created: PublicItem = {
+    id: crypto.randomUUID(),
+    status: "AVAILABLE",
+    ...input,
+  };
+  MOCK_ITEMS.unshift(created);
+  return created;
+}
+
+export function updateMockItem(
+  id: string,
+  patch: Partial<Omit<PublicItem, "id">>,
+): PublicItem | undefined {
+  const idx = MOCK_ITEMS.findIndex((item) => item.id === id);
+  if (idx === -1) return undefined;
+  MOCK_ITEMS[idx] = { ...MOCK_ITEMS[idx], ...patch };
+  return MOCK_ITEMS[idx];
 }

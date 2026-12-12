@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wireframe — Dashboard Admin · FindIt</title>
+  <link rel="stylesheet" href="wireframes.css" />
+</head>
+<body>
+  <input type="checkbox" id="toggle-ann" class="ann-switch" />
+
+  <svg class="sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" /><rect x="14" y="3" width="7" height="7" /><rect x="14" y="14" width="7" height="7" /><rect x="3" y="14" width="7" height="7" /></symbol>
+    <symbol id="i-box" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.27 6.96 8.73 5.05 8.73-5.05M12 22.08V12" /></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9" /></symbol>
+  </svg>
+
+  <header class="wf-topbar">
+    <div class="wf-topbar__brand">FindIt <span>Wireframe v1.1 · Retro Sync</span></div>
+    <nav class="wf-topbar__nav" aria-label="Navigasi wireframe">
+      <a href="index.html">Ikhtisar</a>
+      <a href="item-detail.html">Detail Barang</a>
+      <a href="admin-dashboard.html" class="is-active">Dashboard Admin</a>
+      <a href="admin-items.html">Kelola Barang</a>
+      <a href="admin-item-form.html">Form Barang</a>
+    </nav>
+    <label class="wf-toggle" for="toggle-ann">
+      <span class="wf-toggle__box" aria-hidden="true"></span>
+      <span class="lbl-hide">Sembunyikan anotasi</span>
+      <span class="lbl-show">Tampilkan anotasi</span>
+    </label>
+  </header>
+
+  <main class="wf-page">
+    <div class="wf-intro">
+      <h1>Wireframe — Dashboard Admin</h1>
+      <p>
+        Ringkasan operasional untuk pengelola Tower 2: total inventaris barang, jumlah barang
+        <strong>Tersedia</strong>, <strong>Sudah Diambil</strong>, dan <strong>Diarsipkan</strong>,
+        serta daftar barang terbaru. Target rute React: <code>/admin</code>.
+      </p>
+      <div class="wf-meta">
+        <span>PIC: Senna & Wawa</span>
+        <span>Styling: Retro UI</span>
+        <span>Lingkup: admin</span>
+        <span>Status: Diselaraskan MVP</span>
+      </div>
+    </div>
+
+    <section class="screen" aria-label="Wireframe desktop dashboard admin">
+      <div class="screen__chrome">
+        <span class="screen__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="screen__url">findit.its.ac.id/admin</span>
+        <span class="screen__tag">Desktop · 1280px</span>
+        <span class="ann ann--api">Bearer token admin</span>
+      </div>
+
+      <div class="screen__body screen__body--admin">
+        <div class="admin">
+          <aside class="admin__side">
+            <div class="admin__brand">
+              <span class="brand__mark">F</span>
+              <span><strong>FindIt</strong><small>Admin Tower 2</small></span>
+            </div>
+
+            <nav class="admin__nav" aria-label="Navigasi admin">
+              <a href="admin-dashboard.html" class="is-active"><svg class="ico"><use href="#i-grid" /></svg>Dashboard</a>
+              <a href="admin-items.html"><svg class="ico"><use href="#i-box" /></svg>Kelola Barang</a>
+              <a href="admin-item-form.html"><svg class="ico"><use href="#i-plus" /></svg>Tambah Barang</a>
+              <a href="#"><svg class="ico"><use href="#i-upload" /></svg>Import CSV</a>
+            </nav>
+
+            <div class="admin__user">
+              <span class="avatar">AT</span>
+              <span><strong>Admin Tower 2</strong><small>admin@findit.its.ac.id</small></span>
+              <a class="admin__logout" href="#"><svg class="ico" style="width: .8rem; height: .8rem;"><use href="#i-logout" /></svg>Keluar</a>
+            </div>
+          </aside>
+
+          <div class="admin__main">
+            <div class="admin-top">
+              <div>
+                <h2>Dashboard</h2>
+                <p>Ringkasan operasional Lost & Found Tower 2 ITS</p>
+                <span class="ann ann--ui">POST /api/auth/login → JWT</span>
+              </div>
+              <div class="admin-top__actions">
+                <a class="btn btn--ghost btn--sm" href="admin-items.html">Lihat semua barang</a>
+                <a class="btn btn--primary btn--sm" href="admin-item-form.html"><svg class="ico"><use href="#i-plus" /></svg>Tambah barang</a>
+              </div>
+            </div>
+
+            <div class="stats">
+              <div class="stat">
+                <span class="stat__label"><svg class="ico"><use href="#i-box" /></svg>Total barang</span>
+                <div class="stat__value">1.248</div>
+                <span class="stat__meta ann">GET /api/admin/items (total)</span>
+              </div>
+              <div class="stat stat--accent">
+                <span class="stat__label"><svg class="ico"><use href="#i-box" /></svg>Tersedia</span>
+                <div class="stat__value">986</div>
+                <span class="stat__meta ann">status = AVAILABLE</span>
+              </div>
+              <div class="stat">
+                <span class="stat__label"><svg class="ico"><use href="#i-box" /></svg>Sudah diambil</span>
+                <div class="stat__value">240</div>
+                <span class="stat__meta ann">status = RETURNED</span>
+              </div>
+              <div class="stat">
+                <span class="stat__label"><svg class="ico"><use href="#i-box" /></svg>Diarsipkan</span>
+                <div class="stat__value">22</div>
+                <span class="stat__meta ann">status = ARCHIVED</span>
+              </div>
+            </div>
+
+            <div class="dash-grid">
+              <section class="panel">
+                <div class="panel__head">
+                  <h3>Barang terbaru</h3>
+                  <a href="admin-items.html">Lihat semua <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="map-strip">
+                  <span>Kolom:</span>
+                  <code>item_images.image_url (1:1)</code><code>items.name</code><code>categories.name</code>
+                  <code>items.found_location</code><code>items.found_at</code><code>items.status</code>
+                </div>
+                <div class="panel__body panel__body--flush">
+                  <div class="table-wrap">
+                    <table class="table">
+                      <thead>
+                        <tr>
+                          <th>Foto (1:1)</th>
+                          <th>Nama</th>
+                          <th>Kategori</th>
+                          <th>Lokasi</th>
+                          <th>Ditemukan</th>
+                          <th>Status</th>
+                          <th>Aksi</th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        <tr>
+                          <td><span class="thumb" aria-hidden="true">1:1</span></td>
+                          <td><span class="cell-title">Tumbler hitam</span><span class="cell-sub">ID: 4a80af55…</span></td>
+                          <td>Botol minum</td>
+                          <td>Koridor Tower 2 · Lt. 7</td>
+                          <td>8 Des 2026</td>
+                          <td><span class="badge badge--green">Tersedia</span></td>
+                          <td><span class="row-actions"><a class="btn btn--sm" href="admin-item-form.html">Edit</a></span></td>
+                        </tr>
+                        <tr>
+                          <td><span class="thumb" aria-hidden="true">1:1</span></td>
+                          <td><span class="cell-title">Charger laptop 65W</span><span class="cell-sub">ID: c3d9a762…</span></td>
+                          <td>Elektronik</td>
+                          <td>Ruang Kelas 5.03 · Lt. 5</td>
+                          <td>7 Des 2026</td>
+                          <td><span class="badge badge--green">Tersedia</span></td>
+                          <td><span class="row-actions"><a class="btn btn--sm" href="admin-item-form.html">Edit</a></span></td>
+                        </tr>
+                        <tr>
+                          <td><span class="thumb" aria-hidden="true">1:1</span></td>
+                          <td><span class="cell-title">Dompet coklat</span><span class="cell-sub">ID: 1a4e8b6b…</span></td>
+                          <td>Aksesoris</td>
+                          <td>Koridor Tower 2 · Lt. 7</td>
+                          <td>2 Des 2026</td>
+                          <td><span class="badge badge--blue">Sudah diambil</span></td>
+                          <td><span class="row-actions"><a class="btn btn--sm" href="admin-item-form.html">Edit</a></span></td>
+                        </tr>
+                        <tr>
+                          <td><span class="thumb" aria-hidden="true">1:1</span></td>
+                          <td><span class="cell-title">Sepatu putih</span><span class="cell-sub">ID: 5e8c2faf…</span></td>
+                          <td>Pakaian</td>
+                          <td>Musholla Tower 2 · Lt. 2</td>
+                          <td>29 Nov 2026</td>
+                          <td><span class="badge badge--gray">Diarsipkan</span></td>
+                          <td><span class="row-actions"><span class="btn btn--sm btn--disabled">Arsip</span></span></td>
+                        </tr>
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+                <div class="panel__foot">
+                  Data dari <code>GET /api/admin/items?page=1&limit=5</code>
+                  <span class="ann ann--api">pagination.total</span>
+                </div>
+              </section>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <h2 class="sec-title">Sumber angka & ruang lingkup MVP</h2>
+    <div class="note">
+      <ul>
+        <li>
+          <strong>4 Kartu Statistik Utama:</strong> Dihitung dari <code>pagination.total</code> pada
+          <code>GET /api/admin/items</code> dengan filter status <code>AVAILABLE</code> (Tersedia),
+          <code>RETURNED</code> (Sudah Diambil), dan <code>ARCHIVED</code> (Diarsipkan).
+        </li>
+        <li>
+          <strong>Fitur Lanjutan (Post-MVP):</strong> Panel manajemen klaim online
+          (<code>CLAIM_PENDING</code>, <code>APPROVED_FOR_PICKUP</code>) dan tampilan
+          <code>activity_logs</code> ditunda ke iterasi berikutnya agar MVP fokus pada pencatatan
+          dan pencarian barang temuan.
+        </li>
+        <li>
+          Kartu statistik dan tabel dilengkapi state <em>loading</em>, <em>kosong</em>, dan
+          <em>gagal memuat</em> dengan tombol “Coba lagi”.
+        </li>
+      </ul>
+    </div>
+
+    <footer class="wf-foot">
+      <span>Sumber: <code>items</code>, <code>categories</code>, <code>item_images</code></span>
+      <span>FindIt · Wireframe UI/UX · Senna & Wawa</span>
+    </footer>
+  </main>
+</body>
+</html>
