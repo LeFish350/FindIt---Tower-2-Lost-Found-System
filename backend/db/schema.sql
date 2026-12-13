@@ -28,7 +28,7 @@ DO $$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'items_status_check') THEN
     ALTER TABLE findit_upload.items ADD CONSTRAINT items_status_check
-      CHECK (status IN ('AVAILABLE', 'CLAIM_PENDING', 'APPROVED_FOR_PICKUP', 'RETURNED', 'ARCHIVED'));
+      CHECK (status IN ('REPORTED', 'AVAILABLE', 'REJECTED', 'RETURNED', 'ARCHIVED'));
   END IF;
 END $$;
 

@@ -13,6 +13,7 @@
     "start": "node --env-file-if-exists=.env dist/server.js",
     "test": "npm run build && node --test --test-concurrency=1 test/*.test.mjs",
     "seed": "node --env-file-if-exists=.env --import tsx scripts/seed.ts",
+    "seed:v2": "node --env-file-if-exists=.env --import tsx scripts/seed-v2.ts",
     "postinstall": "prisma generate",
     "db:migrate": "prisma migrate deploy",
     "db:studio": "prisma studio"
@@ -38,5 +39,10 @@
     "prisma": "7.10.1",
     "tsx": "^4.23.15",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.1"
+    }
   }
 }
