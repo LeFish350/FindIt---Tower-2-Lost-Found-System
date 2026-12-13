@@ -23,7 +23,9 @@ describe('PATCH HTTP FindIt', () => {
   function patch(body, id = item.id, bearer = token) {
     return fetch(base + '/api/items/' + id, { method: 'PATCH', body, headers: bearer ? { Authorization: 'Bearer ' + bearer } : {} })
   }
-  async function detail() { return (await fetch(base + '/api/items/' + item.id)).json() }
+  async function detail() {
+    return (await fetch(base + '/api/admin/items/' + item.id, { headers: { Authorization: 'Bearer ' + token } })).json()
+  }
   async function files() { return (await readdir(join(root, 'uploads', 'items'))).sort() }
   before(async () => {
     await resetTestDatabase()
@@ -53,6 +55,15 @@ describe('PATCH HTTP FindIt', () => {
     const upload = await fetch(base + '/api/items', { method: 'POST', body: form(meta, image), headers: { Authorization: 'Bearer ' + token } })
     assert.equal(upload.status, 201)
     item = await upload.json()
+    assert.equal(item.status, 'REPORTED')
+    // v2: PATCH hanya untuk REPORTED/AVAILABLE; verifikasi agar barang tampil publik (search/detail).
+    const verified = await fetch(base + '/api/items/' + item.id + '/verify', {
+      method: 'PATCH', headers: { Authorization: 'Bearer ' + token, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'APPROVE' })
+    })
+    assert.equal(verified.status, 200)
+    item = await verified.json()
+    assert.equal(item.status, 'AVAILABLE')
     assert.equal((await detail()).description, 'Tutup abu')
   })
   after(async () => {
@@ -77,12 +88,14 @@ describe('PATCH HTTP FindIt', () => {
     assert.equal((await fetch(base + item.image_url)).status, 200)
   })
   it('tujuh field teks sekaligus dengan foto, URL baru dan foto webp', async () => {
-    const r = await patch(form({ ...meta, name: 'Edit lengkap', description: '', status: 'RETURNED' }, image))
+    // v2: status tidak boleh ikut dikirim lewat PATCH.
+    assert.equal((await patch(form({ ...meta, status: 'RETURNED' }, image))).status, 400)
+    const r = await patch(form({ ...meta, name: 'Edit lengkap', description: '' }, image))
     assert.equal(r.status, 200)
     const edited = await r.json()
-    assert.equal(edited.status, 'RETURNED')
-    assert.deepEqual((await (await fetch(base + '/api/items?status=RETURNED')).json()).data, [edited])
-    assert.equal((await (await fetch(base + '/api/items?status=AVAILABLE')).json()).pagination.total, 0)
+    assert.equal(edited.status, 'AVAILABLE')
+    assert.deepEqual((await (await fetch(base + '/api/items?status=AVAILABLE')).json()).data, [edited])
+    assert.equal((await (await fetch(base + '/api/items?status=RETURNED')).json()).pagination.total, 0)
     assert.equal(edited.description, '')
     assert.equal(edited.floor, 7)
     assert.notEqual(edited.image_url, item.image_url)
@@ -134,9 +147,16 @@ describe('PATCH HTTP FindIt', () => {
       assert.notEqual((await detail()).image_url, before.image_url)
     } finally { failure = '' }
   })
-  it('barang arsip tidak dapat diedit dan foto baru dibersihkan', async () => {
+  it('barang berstatus akhir (RETURNED/ARCHIVED) tidak dapat diedit dan foto baru dibersihkan', async () => {
     const oldFiles = await files()
-    const r = await fetch(base + '/api/items/' + item.id, { method: 'DELETE', headers: { Authorization: 'Bearer ' + token } })
+    const auth = { Authorization: 'Bearer ' + token }
+    const handed = await fetch(base + '/api/items/' + item.id + '/claim', {
+      method: 'POST', headers: { ...auth, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ claimant_name: 'Budi Contoh', claimant_contact: '5025000000', proof_description: 'Stiker unik' })
+    })
+    assert.equal(handed.status, 200)
+    assert.equal((await patch(form({ name: 'Tidak boleh (RETURNED)' }, image))).status, 409)
+    const r = await fetch(base + '/api/items/' + item.id, { method: 'DELETE', headers: auth })
     assert.equal(r.status, 200)
     assert.equal((await patch(form({ name: 'Tidak boleh' }, image))).status, 409)
     assert.deepEqual(await files(), oldFiles)

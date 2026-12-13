@@ -137,24 +137,24 @@ describe('Database, query, dan import FindIt', () => {
       { data: [], pagination: { page: 1, limit: 12, total: 0, total_pages: 0 } })
   })
 
-  it('sort: newest, oldest, nama A-Z/Z-A, override relevansi, dan validasi', async () => {
+  it('sortBy: newest, oldest, name_asc, dengan keyword, pagination, dan validasi', async () => {
     const order = async q => names((await get('/api/items?' + q)).body)
     const newest = ['Charger Asus', 'Tumbler hitam', 'Power bank', 'Botol biru']
-    assert.deepEqual(await order('sort=newest'), newest)
+    assert.deepEqual(await order('sortBy=newest'), newest)
     assert.deepEqual(await order(''), newest) // default tidak berubah
-    assert.deepEqual(await order('sort=oldest'), [...newest].reverse())
-    assert.deepEqual(await order('sort=name_asc'), ['Botol biru', 'Charger Asus', 'Power bank', 'Tumbler hitam'])
-    assert.deepEqual(await order('sort=name_desc'), ['Tumbler hitam', 'Power bank', 'Charger Asus', 'Botol biru'])
-    // Dengan keyword: default = relevansi (nama cocok dulu); sort eksplisit menggantikannya.
+    assert.deepEqual(await order('sortBy=oldest'), [...newest].reverse())
+    assert.deepEqual(await order('sortBy=name_asc'), ['Botol biru', 'Charger Asus', 'Power bank', 'Tumbler hitam'])
+    // Dengan keyword: tanpa sortBy = relevansi (nama cocok dulu); sortBy eksplisit menggantikannya.
     assert.deepEqual(await order('keyword=tum'), ['Tumbler hitam', 'Botol biru'])
-    assert.deepEqual(await order('keyword=tum&sort=relevance'), ['Tumbler hitam', 'Botol biru'])
-    assert.deepEqual(await order('keyword=tum&sort=name_asc'), ['Botol biru', 'Tumbler hitam'])
-    assert.deepEqual(await order('sort=relevance'), newest) // tanpa keyword = newest
+    assert.deepEqual(await order('keyword=tum&sortBy=name_asc'), ['Botol biru', 'Tumbler hitam'])
     // Pagination tetap konsisten dengan urutan.
-    assert.deepEqual(await order('sort=name_asc&limit=2&page=2'), ['Power bank', 'Tumbler hitam'])
-    assert.deepEqual(names((await get('/api/admin/items?sort=name_asc', true)).body)[0], 'Botol biru')
-    assert.equal((await get('/api/items?sort=harga')).status, 400)
-    assert.equal((await get('/api/items?sort=oldest&sort=newest')).status, 400)
+    assert.deepEqual(await order('sortBy=name_asc&limit=2&page=2'), ['Power bank', 'Tumbler hitam'])
+    assert.deepEqual(names((await get('/api/admin/items?sortBy=name_asc', true)).body)[0], 'Botol biru')
+    // Parameter lama `sort` tidak lagi dikenali (diabaikan seperti parameter asing); nilai di luar kontrak ditolak.
+    assert.deepEqual(await order('sort=oldest'), newest)
+    for (const bad of ['sortBy=harga', 'sortBy=name_desc', 'sortBy=relevance', 'sortBy=oldest&sortBy=newest']) {
+      assert.equal((await get('/api/items?' + bad)).status, 400, bad)
+    }
   })
 
   it('query tidak valid ditolak 400; parameter tak dikenal diabaikan', async () => {
@@ -174,10 +174,12 @@ describe('Database, query, dan import FindIt', () => {
     assert.deepEqual((await get('/api/categories')).body.data, ['Botol minum', 'Elektronik'])
   })
 
-  it('arsip: hilang dari publik, tampil di admin, idempoten, perlu login, tercatat di log', async () => {
+  it('arsip: hanya RETURNED/REJECTED, hilang dari publik, tampil di admin, idempoten, tercatat di log', async () => {
     const target = (await get('/api/items?keyword=charger')).body.data[0]
     const del = id => fetch(base + '/api/items/' + id, { method: 'DELETE', headers: headers() })
     assert.equal((await fetch(base + '/api/items/' + target.id, { method: 'DELETE' })).status, 401)
+    assert.equal((await del(target.id)).status, 409) // AVAILABLE harus diserahkan dulu
+    await store.claim(target.id, { claimant_name: 'Siti Contoh', claimant_contact: '5025111111', proof_description: 'Kabel hitam' }, 'admin')
     const first = await del(target.id)
     assert.equal(first.status, 200)
     assert.equal((await first.json()).status, 'ARCHIVED')
@@ -188,23 +190,20 @@ describe('Database, query, dan import FindIt', () => {
     assert.equal((await get('/api/admin/items?status=ARCHIVED', true)).body.pagination.total, 1)
     assert.equal((await get('/api/admin/items', true)).body.pagination.total, 5)
     assert.equal((await get('/api/admin/items')).status, 401)
-    // Log: import sekali, arsip sekali (permintaan ulang tidak menambah log).
-    assert.deepEqual((await store.activity(target.id)).map(l => l.action), ['ITEM_IMPORTED', 'ITEM_ARCHIVED'])
+    // Log: import, serah-terima, arsip masing-masing sekali (permintaan ulang tidak menambah log).
+    assert.deepEqual((await store.activity(target.id)).map(l => l.action), ['ITEM_IMPORTED', 'ITEM_RETURNED', 'ITEM_ARCHIVED'])
   })
 
-  it('update: ubah field, aturan status, tolak barang arsip, catat log', async () => {
+  it('update: ubah field, tolak barang berstatus akhir, catat log', async () => {
     const [item] = (await get('/api/items?keyword=power')).body.data
     const edited = await store.update(item.id, { name: 'Power bank Anker', category: 'elektronik', floor: 5 }, 'admin')
     assert.equal(edited.name, 'Power bank Anker')
     assert.equal(edited.category, 'Elektronik') // memakai kategori yang sudah ada
     assert.equal(edited.floor, 5)
+    assert.equal(edited.status, 'AVAILABLE') // PATCH tidak mengubah status
     assert.equal(edited.image_url, '')
-    assert.equal((await store.update(item.id, { status: 'RETURNED' }, 'admin')).status, 'RETURNED')
-    assert.equal((await store.update(item.id, { status: 'AVAILABLE' }, 'admin')).status, 'AVAILABLE')
-    await assert.rejects(store.update(item.id, { status: 'APPROVED_FOR_PICKUP' }, 'admin'), { status: 409 })
     assert.equal(await store.update(randomUUID(), { name: 'x' }, 'admin'), undefined)
-    assert.deepEqual((await store.activity(item.id)).map(l => l.action),
-      ['ITEM_IMPORTED', 'ITEM_UPDATED', 'ITEM_UPDATED', 'ITEM_UPDATED'])
+    assert.deepEqual((await store.activity(item.id)).map(l => l.action), ['ITEM_IMPORTED', 'ITEM_UPDATED'])
     const archived = (await get('/api/admin/items?status=ARCHIVED', true)).body.data[0]
     await assert.rejects(store.update(archived.id, { name: 'x' }, 'admin'), { status: 409 })
   })

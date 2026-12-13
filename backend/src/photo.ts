@@ -7,11 +7,12 @@ import sharp from 'sharp'
 import { HttpError } from './item.js'
 
 const maxBytes = 5 * 1024 * 1024
+// fields: 7 = name, category, found_location, floor, found_at, description, tags
 function photoReceiver(required: boolean): RequestHandler {
   const receive = multer({
     storage: multer.memoryStorage(),
     // Busboy menghentikan file begitu jumlah byte menyentuh batas.
-    limits: { fileSize: maxBytes + 1, files: 1, fields: required ? 6 : 7, fieldSize: 4096, fieldNameSize: 80 }
+    limits: { fileSize: maxBytes + 1, files: 1, fields: 7, fieldSize: 4096, fieldNameSize: 80 }
   }).single('photo')
 
   return (req, res, next) => {

@@ -1,9 +1,9 @@
-import { HttpError } from './item.js'
+import { HttpError, ITEM_STATUSES } from './item.js'
 
 export const PUBLIC_STATUSES = ['AVAILABLE', 'RETURNED'] as const
-export const SORTS = ['relevance', 'newest', 'oldest', 'name_asc', 'name_desc'] as const
-export type Sort = (typeof SORTS)[number]
-export const ALL_STATUSES = ['AVAILABLE', 'CLAIM_PENDING', 'APPROVED_FOR_PICKUP', 'RETURNED', 'ARCHIVED'] as const
+export const SORT_BY = ['newest', 'oldest', 'name_asc'] as const
+export type SortBy = (typeof SORT_BY)[number]
+export const ALL_STATUSES = ITEM_STATUSES
 
 export interface ListParams {
   keyword?: string
@@ -13,12 +13,12 @@ export interface ListParams {
   date_from?: string
   date_to?: string
   status?: string
-  sort?: Sort
+  sortBy?: SortBy
   page: number
   limit: number
 }
 
-const known = ['keyword', 'category', 'floor', 'location', 'date_from', 'date_to', 'status', 'sort', 'page', 'limit']
+const known = ['keyword', 'category', 'floor', 'location', 'date_from', 'date_to', 'status', 'sortBy', 'page', 'limit']
 
 function text(query: Record<string, unknown>, key: string, max: number): string | undefined {
   const value = query[key]
@@ -59,9 +59,9 @@ export function parseListQuery(query: Record<string, unknown>, admin: boolean): 
   if (status !== undefined && !allowed.includes(status)) {
     throw new HttpError(400, `Status harus salah satu dari: ${allowed.join(', ')}.`)
   }
-  const sort = text(query, 'sort', 20)
-  if (sort !== undefined && !(SORTS as readonly string[]).includes(sort)) {
-    throw new HttpError(400, `Sort harus salah satu dari: ${SORTS.join(', ')}.`)
+  const sortBy = text(query, 'sortBy', 20)
+  if (sortBy !== undefined && !(SORT_BY as readonly string[]).includes(sortBy)) {
+    throw new HttpError(400, `sortBy harus salah satu dari: ${SORT_BY.join(', ')}.`)
   }
   const date_from = date(query, 'date_from')
   const date_to = date(query, 'date_to')
@@ -76,7 +76,7 @@ export function parseListQuery(query: Record<string, unknown>, admin: boolean): 
     date_from,
     date_to,
     status,
-    ...(sort ? { sort: sort as Sort } : {}),
+    ...(sortBy ? { sortBy: sortBy as SortBy } : {}),
     page: integer(query, 'page', 1, 1_000_000) ?? 1,
     limit: integer(query, 'limit', 1, 100) ?? 12
   }

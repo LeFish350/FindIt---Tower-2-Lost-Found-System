@@ -37,3 +37,14 @@ test('catalog: batas page aktif dan filter admin', () => {
   assert.equal(parseCatalogQuery({ limit: '' }).limit, 12)
   assert.equal(parseListQuery({ status: 'ARCHIVED' }, true).status, 'ARCHIVED')
 })
+
+test('catalog: sortBy hanya newest/oldest/name_asc; status v2 untuk admin', () => {
+  for (const sortBy of ['newest', 'oldest', 'name_asc']) assert.equal(parseCatalogQuery({ sortBy }).sortBy, sortBy)
+  assert.equal(parseCatalogQuery({}).sortBy, undefined)
+  for (const query of [{ sortBy: 'name_desc' }, { sortBy: 'relevance' }, { sortBy: ['newest', 'oldest'] }, { sortBy: 'x'.repeat(21) }]) bad(query)
+  for (const status of ['REPORTED', 'AVAILABLE', 'REJECTED', 'RETURNED', 'ARCHIVED']) {
+    assert.equal(parseListQuery({ status }, true).status, status)
+  }
+  assert.throws(() => parseListQuery({ status: 'CLAIM_PENDING' }, true), { status: 400 })
+  assert.throws(() => parseListQuery({ status: 'REPORTED' }, false), { status: 400 })
+})
