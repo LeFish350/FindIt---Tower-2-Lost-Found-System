@@ -331,7 +331,8 @@ h3,
 .btn-primary,
 .btn-secondary,
 .btn-ghost,
-.btn-outline {
+.btn-outline,
+.btn-danger {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -362,7 +363,8 @@ h3,
 
 .btn-primary:disabled,
 .btn-ghost:disabled,
-.btn-outline:disabled {
+.btn-outline:disabled,
+.btn-danger:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
