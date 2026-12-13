@@ -404,17 +404,42 @@ export default function AdminItems() {
           </Button>
         </div>
 
-        <div className="workflow-strip" aria-label="Alur status barang">
-          {ITEM_STATUS_ORDER.map((status, index) => (
-            <span key={status} className="workflow-step">
-              <StatusBadge status={status} short />
-              {index < ITEM_STATUS_ORDER.length - 1 && (
-                <span className="workflow-arrow" aria-hidden="true">
-                  →
-                </span>
-              )}
-            </span>
-          ))}
+        <div
+          className="workflow-diagram"
+          role="group"
+          aria-label="Alur status barang: Menunggu bercabang ke Terima (Tersedia ke Diambil) atau Tolak (Ditolak), lalu keduanya menuju Arsip."
+        >
+          <div className="workflow-node-center">
+            <StatusBadge status="REPORTED" short />
+          </div>
+
+          <div className="workflow-split" aria-hidden="true">
+            <span className="workflow-stem" />
+            <div className="workflow-split-bar" />
+          </div>
+
+          <div className="workflow-branches">
+            <div className="workflow-branch">
+              <span className="workflow-edge-label">↓ Terima</span>
+              <StatusBadge status="AVAILABLE" short />
+              <span className="workflow-edge-label">↓ Serah-terima</span>
+              <StatusBadge status="RETURNED" short />
+            </div>
+
+            <div className="workflow-branch">
+              <span className="workflow-edge-label">↓ Tolak</span>
+              <StatusBadge status="REJECTED" short />
+            </div>
+          </div>
+
+          <div className="workflow-converge" aria-hidden="true">
+            <div className="workflow-converge-bar" />
+            <span className="workflow-stem" />
+          </div>
+
+          <div className="workflow-node-center">
+            <StatusBadge status="ARCHIVED" short />
+          </div>
         </div>
 
         {notice && (

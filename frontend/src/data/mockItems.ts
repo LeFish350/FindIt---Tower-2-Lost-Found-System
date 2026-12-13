@@ -107,7 +107,15 @@ function readMockStore(): MockStore {
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<MockStore>;
         if (Array.isArray(parsed.items) && Array.isArray(parsed.logs)) {
-          return { items: parsed.items, logs: parsed.logs };
+          // Buang blob URL lama yang sudah tidak valid setelah reload.
+          const items = parsed.items.map((item) => ({
+            ...item,
+            image_url: item.image_url?.startsWith("blob:")
+              ? ""
+              : (item.image_url ?? ""),
+            tags: Array.isArray(item.tags) ? item.tags : [],
+          }));
+          return { items, logs: parsed.logs };
         }
       }
     } catch {

@@ -21,6 +21,7 @@ import type {
   PublicItem,
   VerifyItemPayload,
 } from "../types";
+import { mockImageUrl } from "../data/mockImage";
 import { ApiError, USE_MOCK, authRequest, request, toQueryString } from "./api";
 
 function hasActiveFilter(query: ItemQuery): boolean {
@@ -106,7 +107,7 @@ export async function createItem(formData: FormData): Promise<PublicItem> {
     await new Promise((resolve) => setTimeout(resolve, 200));
     const photo = formData.get("photo");
     const imageUrl =
-      photo instanceof File ? URL.createObjectURL(photo) : "";
+      photo instanceof File ? await mockImageUrl(photo) : "";
     let tags: string[] = [];
     const rawTags = formData.get("tags");
     if (typeof rawTags === "string" && rawTags.trim()) {
@@ -169,7 +170,7 @@ export async function updateItem(
     }
     const photo = formData.get("photo");
     if (photo instanceof File) {
-      patch.image_url = URL.createObjectURL(photo);
+      patch.image_url = await mockImageUrl(photo);
     }
     return updateMockItem(id, patch)!;
   }
