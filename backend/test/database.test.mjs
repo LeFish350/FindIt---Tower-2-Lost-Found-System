@@ -137,6 +137,26 @@ describe('Database, query, dan import FindIt', () => {
       { data: [], pagination: { page: 1, limit: 12, total: 0, total_pages: 0 } })
   })
 
+  it('sort: newest, oldest, nama A-Z/Z-A, override relevansi, dan validasi', async () => {
+    const order = async q => names((await get('/api/items?' + q)).body)
+    const newest = ['Charger Asus', 'Tumbler hitam', 'Power bank', 'Botol biru']
+    assert.deepEqual(await order('sort=newest'), newest)
+    assert.deepEqual(await order(''), newest) // default tidak berubah
+    assert.deepEqual(await order('sort=oldest'), [...newest].reverse())
+    assert.deepEqual(await order('sort=name_asc'), ['Botol biru', 'Charger Asus', 'Power bank', 'Tumbler hitam'])
+    assert.deepEqual(await order('sort=name_desc'), ['Tumbler hitam', 'Power bank', 'Charger Asus', 'Botol biru'])
+    // Dengan keyword: default = relevansi (nama cocok dulu); sort eksplisit menggantikannya.
+    assert.deepEqual(await order('keyword=tum'), ['Tumbler hitam', 'Botol biru'])
+    assert.deepEqual(await order('keyword=tum&sort=relevance'), ['Tumbler hitam', 'Botol biru'])
+    assert.deepEqual(await order('keyword=tum&sort=name_asc'), ['Botol biru', 'Tumbler hitam'])
+    assert.deepEqual(await order('sort=relevance'), newest) // tanpa keyword = newest
+    // Pagination tetap konsisten dengan urutan.
+    assert.deepEqual(await order('sort=name_asc&limit=2&page=2'), ['Power bank', 'Tumbler hitam'])
+    assert.deepEqual(names((await get('/api/admin/items?sort=name_asc', true)).body)[0], 'Botol biru')
+    assert.equal((await get('/api/items?sort=harga')).status, 400)
+    assert.equal((await get('/api/items?sort=oldest&sort=newest')).status, 400)
+  })
+
   it('query tidak valid ditolak 400; parameter tak dikenal diabaikan', async () => {
     for (const q of ['floor=12', 'floor=abc', 'limit=0', 'limit=101', 'page=0', 'date_from=2026-02-30',
       'date_from=2026-12-05&date_to=2026-12-01', 'keyword=a&keyword=b', 'status=ARCHIVED', 'status=FOO']) {
