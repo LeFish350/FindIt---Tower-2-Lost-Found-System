@@ -407,38 +407,38 @@ export default function AdminItems() {
         <div
           className="workflow-diagram"
           role="group"
-          aria-label="Alur status barang: Menunggu ke Tersedia, Diambil, lalu Arsip; atau Menunggu ditolak, lalu Arsip."
+          aria-label="Alur status barang: Menunggu bercabang ke Terima (Tersedia ke Diambil) atau Tolak (Ditolak), lalu keduanya menuju Arsip."
         >
-          <div className="workflow-lane">
-            {(["REPORTED", "AVAILABLE", "RETURNED", "ARCHIVED"] as const).map(
-              (status, index, lane) => (
-                <span key={status} className="workflow-step">
-                  <StatusBadge status={status} short />
-                  {index < lane.length - 1 && (
-                    <span className="workflow-arrow" aria-hidden="true">
-                      →
-                    </span>
-                  )}
-                </span>
-              ),
-            )}
+          <div className="workflow-node-center">
+            <StatusBadge status="REPORTED" short />
           </div>
 
-          <div className="workflow-lane workflow-lane-branch">
-            <span className="workflow-branch-marker" aria-hidden="true">
-              ↳
-            </span>
-            {(["REJECTED", "ARCHIVED"] as const).map((status, index, lane) => (
-              <span key={status} className="workflow-step">
-                <StatusBadge status={status} short />
-                {index < lane.length - 1 && (
-                  <span className="workflow-arrow" aria-hidden="true">
-                    →
-                  </span>
-                )}
-              </span>
-            ))}
-            <span className="workflow-branch-note">jika laporan ditolak</span>
+          <div className="workflow-split" aria-hidden="true">
+            <span className="workflow-stem" />
+            <div className="workflow-split-bar" />
+          </div>
+
+          <div className="workflow-branches">
+            <div className="workflow-branch">
+              <span className="workflow-edge-label">↓ Terima</span>
+              <StatusBadge status="AVAILABLE" short />
+              <span className="workflow-edge-label">↓ Serah-terima</span>
+              <StatusBadge status="RETURNED" short />
+            </div>
+
+            <div className="workflow-branch">
+              <span className="workflow-edge-label">↓ Tolak</span>
+              <StatusBadge status="REJECTED" short />
+            </div>
+          </div>
+
+          <div className="workflow-converge" aria-hidden="true">
+            <div className="workflow-converge-bar" />
+            <span className="workflow-stem" />
+          </div>
+
+          <div className="workflow-node-center">
+            <StatusBadge status="ARCHIVED" short />
           </div>
         </div>
 

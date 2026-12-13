@@ -206,48 +206,68 @@
 .workflow-diagram {
   display: flex;
   flex-direction: column;
-  gap: 0.45rem;
-  padding: 0.65rem 0.85rem;
+  align-items: center;
+  padding: 0.9rem 1rem;
   margin-bottom: 1.1rem;
   background: var(--bg-window);
   border: 1.5px dashed var(--ink);
 }
 
-.workflow-lane {
+.workflow-node-center {
   display: flex;
+  justify-content: center;
+}
+
+.workflow-split,
+.workflow-converge {
+  width: min(100%, 420px);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0.4rem;
 }
 
-.workflow-lane-branch {
-  position: relative;
-  padding-left: 1.4rem;
+.workflow-stem {
+  width: 2px;
+  height: 12px;
+  background: var(--ink-muted);
 }
 
-.workflow-branch-marker {
-  position: absolute;
-  left: 0.25rem;
-  top: -0.1rem;
-  font-weight: 800;
-  color: var(--ink-muted);
+.workflow-split-bar {
+  width: 50%;
+  height: 10px;
+  border-top: 2px solid var(--ink-muted);
+  border-left: 2px solid var(--ink-muted);
+  border-right: 2px solid var(--ink-muted);
 }
 
-.workflow-branch-note {
+.workflow-converge-bar {
+  width: 50%;
+  height: 10px;
+  border-bottom: 2px solid var(--ink-muted);
+  border-left: 2px solid var(--ink-muted);
+  border-right: 2px solid var(--ink-muted);
+}
+
+.workflow-branches {
+  width: min(100%, 420px);
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+.workflow-branch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.workflow-edge-label {
   font-size: 0.74rem;
-  font-style: italic;
+  font-weight: 700;
   color: var(--ink-muted);
-}
-
-.workflow-step {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.workflow-arrow {
-  color: var(--ink-muted);
-  font-weight: 800;
+  line-height: 1.2;
 }
 
 .notice-banner {
@@ -637,11 +657,7 @@
   }
 
   .workflow-diagram {
+    padding: 0.75rem 0.5rem;
     font-size: 0.8rem;
-  }
-
-  .workflow-branch-note {
-    flex-basis: 100%;
-    padding-left: 0.1rem;
   }
 }
