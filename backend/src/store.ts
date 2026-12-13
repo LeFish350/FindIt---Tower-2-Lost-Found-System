@@ -60,7 +60,7 @@ export function escapeLike(value: string): string {
 
 // Perpindahan status yang boleh lewat PATCH (MVP). ARCHIVED hanya lewat DELETE (archive);
 // CLAIM_PENDING dan APPROVED_FOR_PICKUP dikelola oleh alur klaim kelak.
-const PATCH_TRANSITIONS: Record<string, string[]> = {
+export const PATCH_TRANSITIONS: Record<string, string[]> = {
   AVAILABLE: ['RETURNED'],
   RETURNED: ['AVAILABLE']
 }
@@ -104,7 +104,25 @@ async function writeLog(q: Queryable, actor: string, action: string, id: string,
     [actor, action, id, JSON.stringify(detail)])
 }
 
-export async function openStore() {
+export interface ListResult {
+  data: PublicItem[]
+  pagination: { page: number; limit: number; total: number; total_pages: number }
+}
+
+/** Kontrak yang dipenuhi oleh kedua implementasi store (SQL/PGlite dan Prisma). */
+export interface ItemStore {
+  create(id: string, item: ItemInput, imageUrl: string, admin: string): Promise<PublicItem>
+  get(id: string): Promise<PublicItem | undefined>
+  list(p: ListParams, admin?: boolean): Promise<ListResult>
+  categories(): Promise<string[]>
+  update(id: string, patch: ItemPatch, admin: string, imageUrl?: string): Promise<PublicItem | undefined>
+  archive(id: string, admin: string): Promise<PublicItem | undefined>
+  importItems(rows: ImportRow[], admin: string, dryRun?: boolean): Promise<ImportResult>
+  activity(id: string): Promise<Array<{ action: string; actor: string }>>
+  close(): Promise<void>
+}
+
+async function openSqlStore(): Promise<ItemStore> {
   const db = await connect()
   try {
     const schema = await readFile(new URL('../db/schema.sql', import.meta.url), 'utf8')
@@ -172,20 +190,31 @@ export async function openStore() {
       const count = await db.query<{ total: number }>(`SELECT count(*)::int AS total${joins}${clause}`, [...params])
       const total = count.rows[0].total
 
-      let rank = '0::int'
-      if (p.keyword) {
+      // Urutan hasil. Tanpa parameter sort: keyword -> relevansi lalu terbaru; tanpa keyword -> terbaru.
+      // sort=relevance hanya bermakna jika ada keyword (tanpa keyword sama dengan newest).
+      const newest = 'i.found_at DESC, i.created_at DESC, i.id ASC'
+      const fixed: Record<string, string> = {
+        newest,
+        oldest: 'i.found_at ASC, i.created_at ASC, i.id ASC',
+        name_asc: 'lower(i.name) ASC, i.found_at DESC, i.id ASC',
+        name_desc: 'lower(i.name) DESC, i.found_at DESC, i.id ASC'
+      }
+      const useRelevance = Boolean(p.keyword) && (p.sort === undefined || p.sort === 'relevance')
+      let orderBy = (p.sort && fixed[p.sort]) || newest
+      if (useRelevance) {
+        // Parameter ranking hanya di-bind bila dipakai: parameter yang tidak direferensikan ditolak PostgreSQL.
         const exact = bind(kw)
         const prefix = bind(kw + '%')
-        rank = `CASE WHEN i.name ILIKE ${exact} ESCAPE '\\' THEN 0
-                     WHEN i.name ILIKE ${prefix} ESCAPE '\\' THEN 1
-                     WHEN i.name ILIKE ${contains} ESCAPE '\\' THEN 2
-                     WHEN i.description ILIKE ${contains} ESCAPE '\\' THEN 3
-                     ELSE 4 END`
+        orderBy = `CASE WHEN i.name ILIKE ${exact} ESCAPE '\\' THEN 0
+                        WHEN i.name ILIKE ${prefix} ESCAPE '\\' THEN 1
+                        WHEN i.name ILIKE ${contains} ESCAPE '\\' THEN 2
+                        WHEN i.description ILIKE ${contains} ESCAPE '\\' THEN 3
+                        ELSE 4 END, ${newest}`
       }
       const limit = bind(p.limit)
       const offset = bind((p.page - 1) * p.limit)
       const rows = await db.query<PublicItem>(
-        `${SELECT_ITEM}${clause} ORDER BY ${rank}, i.found_at DESC, i.created_at DESC, i.id ASC
+        `${SELECT_ITEM}${clause} ORDER BY ${orderBy}
          LIMIT ${limit} OFFSET ${offset}`, params)
       return {
         data: rows.rows,
@@ -314,4 +343,14 @@ export async function openStore() {
   }
 }
 
-export type ItemStore = Awaited<ReturnType<typeof openStore>>
+/**
+ * Memilih implementasi: jika DATABASE_URL diisi (PostgreSQL/Neon) dipakai Prisma;
+ * jika tidak, dipakai PGlite lokal tanpa instalasi.
+ */
+export async function openStore(): Promise<ItemStore> {
+  if (process.env.DATABASE_URL) {
+    const { openPrismaStore } = await import('./store.prisma.js')
+    return openPrismaStore(process.env.DATABASE_URL)
+  }
+  return openSqlStore()
+}
