@@ -1,88 +1,98 @@
-# FindIt — Tower 2 Lost & Found System
+# FindIt — Tower 2 ITS Lost & Found System
 
 > Lost Something? Find It Here.
 
-Final project Pemrograman Web — website katalog dan pengelolaan barang temuan Tower 2 ITS.
+Final project Pemrograman Web. FindIt membantu mahasiswa mencari barang temuan di Tower 2 ITS dan petugas mengelola laporan, verifikasi, serah-terima, serta arsip barang dalam satu sistem.
 
-Repository ini melanjutkan backend upload yang telah diuji sebelumnya; bukan scaffold backend baru. Perencanaan mengikuti TRACKER FP PEMWEB (6 Desember 2026).
+## Fitur v2
+
+- Katalog dan detail publik tanpa login, pencarian nama/deskripsi/tag, filter, sorting, pagination, dan URL query yang tersinkronisasi.
+- Login admin dengan JWT, dashboard statistik seluruh data, pengelolaan laporan, verifikasi, klaim oleh petugas, dan arsip.
+- PostgreSQL (Neon) melalui Prisma ORM, relasi many-to-many tag, transaksi status dan audit trail.
+- Upload foto menggunakan Multer dan Sharp dengan hasil WebP; frontend React, TypeScript, Vite, React Router dan Tailwind CSS v3.
 
 ## Tim
 
-| Anggota | Peran |
+| Anggota | Kontribusi |
 |---|---|
-| Mahrinza | Tech Lead & Backend Lead — arsitektur, kontrak API, integrasi, code review |
-| Rifki | Database & Backend Developer — schema, query, integrasi PostgreSQL |
-| Nazwa | Frontend Lead — homepage, katalog, pencarian, filter dan user flow |
-| Senna | Frontend Developer — card/detail, admin UI, form dan testing |
+| Mahrinza | Tech Lead & Backend Lead: arsitektur, kontrak API, fondasi Prisma/Neon, integrasi, code review dan pengujian |
+| Rifki | Backend & database: implementasi API v2, transaksi workflow, pencarian, filter, pengujian backend |
+| Nazwa | Frontend publik: beranda, katalog, pencarian, filter, service layer, Tailwind dan integrasi |
+| Senna | Frontend admin/detail: login, dashboard, form, verifikasi, klaim, arsip, UI dan dokumentasi |
 
 ## Struktur repository
 
 ```text
 FindIt/
-├── backend/          # Express + TypeScript; source baseline asli
-│   ├── src/
-│   ├── db/
-│   ├── scripts/
-│   ├── test/
-│   └── README.md
-├── frontend/         # Ruang kerja Nazwa dan Senna; belum ada source React
-├── docs/
-│   ├── SYSTEM_ARCHITECTURE.md
-│   └── API_CONTRACT.md
-├── .gitignore
-└── README.md
+  backend/       Express, TypeScript, Prisma, migrasi, seed, test
+  frontend/      React, Vite, routing, komponen dan service API
+  docs/          Arsitektur, kontrak API, pengujian dan wireframe
+  README.md
 ```
 
-## Dokumentasi (deliverable 6 Desember)
+## Quick start (Windows PowerShell)
 
-- [System Architecture](docs/SYSTEM_ARCHITECTURE.md) — arsitektur, batas modul, alur data, struktur folder dan keputusan integrasi.
-- [API Contract](docs/API_CONTRACT.md) — endpoint aktual dan rancangan endpoint berikutnya, tipe data, format upload, search/filter, autentikasi, error dan acceptance criteria.
-- [Backend setup dan Postman](backend/README.md) — dokumentasi baseline asli.
+Gunakan Node.js 22.12+ yang memenuhi persyaratan dependensi; integrasi diuji dengan Node.js 24.16.0. Siapkan PostgreSQL/Neon development tersendiri. Backend v2 **wajib PostgreSQL**; PGlite tidak lagi menjadi fallback.
 
-Status dokumen: draft teknis siap direview tim, belum dinyatakan disepakati. Jangan menganggap endpoint yang direncanakan sudah berjalan.
+### Terminal 1 — backend
 
-## Jalankan backend (Windows PowerShell)
-
-Node.js >= 22.12.0 diperlukan. Buka terminal dari root repo:
+Dari root repository:
 
 ```powershell
 cd backend
 npm ci
 npm run setup
-npm run dev
 ```
 
-Simpan kredensial demo yang muncul saat setup secara lokal. Jangan kirim password atau token ke grup dan jangan commit `.env`. Backend berjalan pada `http://localhost:3000`; CORS default mengizinkan `http://localhost:5173`. PGlite dipakai untuk demo lokal tanpa instalasi PostgreSQL. Ketika database tim tersedia, sepakati skema dengan Rizki sebelum mengisi `DATABASE_URL`.
-
-Pengujian:
+Pada setup pertama simpan password admin yang tercetak secara privat. Jika `.env` sudah ada, setup tidak menimpa konfigurasi. Edit `backend/.env` secara lokal: isi `DATABASE_URL` dan `DIRECT_URL` dengan connection string PostgreSQL dari **branch dan database development yang sama** (lihat [Backend README](backend/README.md)). Gunakan direct URL untuk migrasi; runtime dapat memakai pooled URL. Jangan memasukkan kredensial asli ke Git.
 
 ```powershell
-# Dari folder backend, di terminal terpisah jika diperlukan
-npm test
+npm run db:migrate
+npm run build
+npm start
 ```
 
-Koleksi Postman: `backend/FindIt.postman_collection.json`. Isi password secara lokal, lalu jalankan login, tambah barang, detail dan foto.
+Untuk database development baru yang telah diverifikasi targetnya, `npm run seed:v2` dapat dijalankan setelah migrasi untuk menambahkan 12 data sintetis. Tidak perlu seed ulang database demo yang sudah terisi. Seed tidak menyediakan semua foto katalog.
 
-## Status baseline
+### Terminal 2 — frontend
 
-- Tersedia: login admin demo, upload foto, validasi input, WebP, penyimpanan SQL dan filesystem, detail barang, penyajian foto publik.
-- Belum tersedia di backend: daftar, search, filter, pagination, edit, arsip. Kontraknya ada di dokumentasi.
-- Frontend React dan database final milik tim belum disertakan. Integrasi belum terverifikasi.
-- Riwayat pengujian Codex: 10/10 PGlite dan 10/10 PostgreSQL 17 (bukan hasil tes ulang repository ini).
+Dari root repository, pada terminal baru:
+
+```powershell
+cd frontend
+npm ci
+$env:VITE_API_URL = "http://localhost:3000"
+$env:VITE_USE_MOCK = "false"
+npm run dev -- --port 5173 --strictPort
+```
+
+Buka http://localhost:5173. Admin login di http://localhost:5173/admin/login menggunakan kredensial lokal hasil setup.
+
+### Workflow barang
+
+```mermaid
+flowchart LR
+    R[REPORTED] -->|APPROVE| A[AVAILABLE]
+    R -->|REJECT| J[REJECTED]
+    A -->|Claim| T[RETURNED]
+    T -->|Archive| X[ARCHIVED]
+    J -->|Archive| X
+```
+
+Hanya `AVAILABLE` dan `RETURNED` terlihat di katalog/detail publik. Klaim merupakan pencatatan serah-terima oleh petugas, bukan pengajuan mandiri dari mahasiswa.
+
+## Dokumentasi dan pengujian
+
+- [System Architecture v2](docs/SYSTEM_ARCHITECTURE.md)
+- [API Contract v2 — kontrak aktif](docs/API_CONTRACT_V2.md)
+- [Backend setup](backend/README.md) dan [Frontend setup](frontend/README.md)
+- [Pengujian backend dan integrasi](docs/TESTING_BACKEND.md)
+- [API Contract lama](docs/API_CONTRACT.md) dan wireframe disimpan sebagai referensi historis, bukan spesifikasi v2.
+
+Hasil pengujian integrasi 14 Desember 2026: 62 tes otomatis backend lulus dan 37 pemeriksaan manual lulus. Build frontend/backend berhasil dan audit dependensi saat pengujian melaporkan 0 vulnerabilities. Ini bukan jaminan tidak adanya bug atau kerentanan.
+
+**Peringatan:** `npm test` menghapus schema `findit_upload` pada `TEST_DATABASE_URL`. Gunakan database disposable khusus tes, bukan database demo, development aktif, atau produksi. Lihat panduan pengujian sebelum menjalankannya.
 
 ## Kolaborasi Git
 
-Gunakan satu repo, branch `main` untuk perubahan yang telah ditinjau; kerjakan fitur pada branch terpisah. Contoh: `feat/backend-item-list`, `feat/database-schema`, `feat/public-catalog`, `feat/admin-ui`. Buka pull request ke `main` dan minta review sebelum merge. Untuk perubahan kontrak API/skema, diskusikan dengan anggota terdampak dan perbarui dokumentasi dalam PR yang sama.
-
-Jangan commit `node_modules`, `dist`, `.env`, token/password, database lokal, foto upload, atau data historis yang memuat identitas. Gunakan data dummy untuk pengujian.
-
-## Publikasi repository
-
-Repository ini sudah dapat dijadikan repository Git lokal. Buat repository kosong bernama `FindIt` di GitHub (disarankan private untuk tahap pengerjaan), tanpa README tambahan. Dari root folder, jalankan:
-
-```powershell
-git remote add origin https://github.com/USERNAME/FindIt.git
-git push -u origin main
-```
-
-Ganti `USERNAME` dengan username pemilik repository. Undang tiga anggota sebagai collaborator melalui Settings > Collaborators. Jika `origin` sudah ada, periksa `git remote -v` sebelum mengubahnya.
+Branch fitur `feat/*` → pull request dan review ke `dev/brief-compliance` → PR integrasi ke `main`. PR integrasi mencakup fondasi database, UI publik (#11), UI admin (#13, #14), dan API transaksi (#15). Jangan commit `.env`, token/password, file database, `node_modules`, `dist`, ataupun foto upload yang berisi data pribadi. Simpan foto demo pada storage lokal yang sesuai dengan referensi database.

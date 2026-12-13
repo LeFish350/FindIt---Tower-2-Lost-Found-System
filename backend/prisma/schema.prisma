@@ -1,0 +1,111 @@
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  previewFeatures     = ["partialIndexes"]
+  importFileExtension = "js"
+  moduleFormat        = "esm"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["findit_upload"]
+}
+
+/// This model contains an expression index which requires additional setup for migrations. Visit https://pris.ly/d/expression-indexes for more info.
+model Category {
+  id    Int    @id @default(autoincrement())
+  name  String @unique
+  items Item[]
+
+  @@map("categories")
+  @@schema("findit_upload")
+}
+
+model Item {
+  id            String     @id @db.Uuid
+  name          String
+  description   String     @default("")
+  categoryId    Int        @map("category_id")
+  foundLocation String     @map("found_location")
+  floor         Int?       @db.SmallInt
+  foundAt       DateTime   @map("found_at") @db.Date
+  /// Allowed values: REPORTED, AVAILABLE, REJECTED, RETURNED, ARCHIVED (SQL CHECK).
+  /// Workflow create must explicitly use REPORTED; legacy import supplies its own status.
+  status        String     @default("AVAILABLE")
+  createdBy     String     @map("created_by")
+  createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  claims        Claim?
+  image         ItemImage?
+  tags          ItemTag[]
+  category      Category   @relation(fields: [categoryId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([foundAt(sort: Desc), createdAt(sort: Desc), id], map: "items_catalog_order_idx")
+  @@index([status])
+  @@index([categoryId], map: "items_category_idx")
+  @@index([floor])
+  @@map("items")
+  @@schema("findit_upload")
+}
+
+model ItemImage {
+  itemId   String @id @map("item_id") @db.Uuid
+  imageUrl String @unique @map("image_url")
+  item     Item   @relation(fields: [itemId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@map("item_images")
+  @@schema("findit_upload")
+}
+
+model Tag {
+  id    Int       @id @default(autoincrement())
+  name  String    @unique
+  items ItemTag[]
+
+  @@map("tags")
+  @@schema("findit_upload")
+}
+
+model ItemTag {
+  itemId String @map("item_id") @db.Uuid
+  tagId  Int    @map("tag_id")
+  item   Item   @relation(fields: [itemId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+  tag    Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@id([itemId, tagId])
+  @@index([tagId], map: "item_tags_tag_idx")
+  @@map("item_tags")
+  @@schema("findit_upload")
+}
+
+model Claim {
+  id               String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  itemId           String    @unique(map: "claims_one_approved_per_item", where: raw("(status = 'APPROVED'::text)")) @map("item_id") @db.Uuid
+  claimantName     String    @map("claimant_name")
+  claimantContact  String    @map("claimant_contact")
+  proofDescription String    @map("proof_description")
+  status           String    @default("PENDING")
+  adminNote        String?   @map("admin_note")
+  reviewedBy       String?   @map("reviewed_by")
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  reviewedAt       DateTime? @map("reviewed_at") @db.Timestamptz(6)
+  item             Item      @relation(fields: [itemId], references: [id], onDelete: NoAction, onUpdate: NoAction)
+
+  @@index([itemId], map: "claims_item_idx")
+  @@map("claims")
+  @@schema("findit_upload")
+}
+
+model ActivityLog {
+  id         BigInt   @id @default(autoincrement())
+  actor      String
+  action     String
+  entityType String   @map("entity_type")
+  entityId   String?  @map("entity_id") @db.Uuid
+  detail     Json     @default("{}")
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([entityType, entityId, createdAt(sort: Desc)], map: "activity_logs_entity_idx")
+  @@map("activity_logs")
+  @@schema("findit_upload")
+}

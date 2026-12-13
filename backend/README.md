@@ -1,88 +1,77 @@
-# FindIt · Backend upload foto
+# FindIt — Backend v2
 
-Modul ini menangani alur admin menambahkan barang temuan di Tower 2 ITS. Express dan Multer menerima foto dari form React, Sharp memeriksa serta menyiapkan gambar katalog, lalu database menyimpan data barang beserta lokasi fotonya. Mahasiswa bisa membuka detail barang dan foto tanpa login.
+Express + TypeScript, PostgreSQL/Neon, Prisma ORM, JWT, Multer dan Sharp. Backend adalah sumber data dan aturan bisnis; frontend tidak mengakses database secara langsung.
 
-## Menjalankan di laptop
+## Setup
 
-Gunakan Node.js 22.12 atau lebih baru. Ekstrak ZIP, buka terminal di folder yang berisi `package.json`, lalu jalankan perintah berikut.
+Gunakan Node.js 22.12+ yang kompatibel dengan dependensi (Node.js 24.16.0 digunakan saat integrasi). Dari folder `backend`:
 
-```sh
+```powershell
 npm ci
 npm run setup
-npm run dev
 ```
 
-Simpan username dan password yang dicetak saat setup. Setup menyimpan hash password dan kunci token di `.env`. Server berjalan di `http://localhost:3000`. Untuk demo lokal, PGlite menjalankan PostgreSQL dalam proses Node dan menyimpan datanya di `data/postgres/`. Gunakan satu proses server untuk direktori ini. Foto katalog tersimpan di `uploads/items/`. Data dan foto tetap ada setelah server dimatikan.
+Setup membuat `.env` dengan hash scrypt dan kunci JWT serta mencetak password awal. Simpan password secara privat. Buka `.env` secara lokal dan lengkapi konfigurasi berikut sesuai `.env.example`:
 
-Jika password demo terbagikan, hentikan server dengan Ctrl+C dan jalankan `npm run setup -- --rotate`. Simpan password baru, perbarui nilai lokal di Postman, lalu jalankan `npm run dev` dan login ulang. Perintah ini memperbarui hash password dan kunci token di `.env`.
+| Variabel | Keterangan |
+|---|---|
+| `DATABASE_URL` | Wajib, PostgreSQL development; pooled atau direct URL runtime |
+| `DIRECT_URL` | Direct URL untuk migrasi, database/branch yang sama dengan runtime |
+| `PORT` | Default 3000 |
+| `FRONTEND_ORIGIN` | Default http://localhost:5173 |
+| `ADMIN_USERNAME`, `ADMIN_PASSWORD_HASH`, `TOKEN_SECRET` | Dibuat oleh setup, khusus server |
+| `UPLOAD_DIR` | Direktori foto persisten; default `uploads` |
+| `TEST_DATABASE_URL` | Database disposable khusus tes; lihat panduan pengujian |
 
-## Demo dengan Postman
+PGlite tidak lagi didukung sebagai fallback. Pastikan target koneksi bukan produksi sebelum migrasi. Migrasi Prisma menjadi acuan schema; jangan memakai `db/schema.sql` untuk menggantikan migrasi. Untuk database lama yang masih mempunyai status obsolete, rekonsiliasi data terlebih dahulu sebelum menerapkan migration status v2.
 
-1. Di Postman Desktop, impor `FindIt.postman_collection.json` dari folder ini. Pada tab **Variables** collection, isi nilai lokal `password` dengan password dari setup.
-2. Kirim request **1 · Login admin**. Collection menyimpan token dari respons untuk request berikutnya.
-3. Buka **2 · Tambah barang dan foto**. Di **Body → form-data**, pilih foto di field `photo`. Kirim request. Respons `201 Created` berisi `id`, data barang, dan `image_url`.
-4. Kirim **3 · Lihat detail barang**, lalu **4 · Buka foto katalog**. Keduanya menggunakan data dari langkah 3. Untuk membuka gambar di browser, gabungkan alamat backend dan `image_url`.
-
-## Kontrak untuk Senna
-
-| Request | Akses | Hasil |
-| --- | --- | --- |
-| `POST /api/auth/login` | Kirim JSON berisi `username` dan `password` | `200` dengan `access_token`, berlaku 1 jam |
-| `POST /api/items` | Header `Authorization: Bearer <access_token>` | `201` dengan data barang dan `image_url` |
-| `GET /api/items/:id` | Publik | `200` dengan detail barang |
-| `GET /uploads/items/<uuid>.webp` | Publik | Foto WebP katalog |
-
-Kirim data barang menggunakan `FormData`. Browser akan membuat header `Content-Type` beserta batas antarbagian secara otomatis.
-
-| Field | Wajib | Isi |
-| --- | --- | --- |
-| `photo` | Ya | Satu file JPG/JPEG, PNG, atau WebP. Maksimal 5 MiB (5.242.880 byte) dan 40 megapiksel. |
-| `name` | Ya | Nama barang, maksimal 120 karakter. |
-| `category` | Ya | Nama kategori, misalnya `Botol minum`. Maksimal 80 karakter. |
-| `found_location` | Ya | Lokasi ditemukan, misalnya `Koridor Tower 2`. Maksimal 160 karakter. |
-| `found_at` | Ya | Tanggal ditemukan dalam format `YYYY-MM-DD`. |
-| `floor` | Wajib | Bilangan bulat dari 1 sampai 11. |
-| `description` | Opsional | Deskripsi yang boleh dilihat publik, maksimal 1.000 karakter. |
-
-Contoh untuk form React yang sudah memakai nama-nama field di atas. Panggil fungsi ini dari handler submit setelah admin login.
-
-```ts
-async function kirimBarang(form: HTMLFormElement, token: string) {
-  const api = 'http://localhost:3000'
-  const res = await fetch(api + '/api/items', {
-    method: 'POST',
-    headers: { Authorization: 'Bearer ' + token },
-    body: new FormData(form)
-  })
-  const item = await res.json()
-  if (!res.ok) throw new Error(item.error)
-  return { ...item, fotoUntukDitampilkan: new URL(item.image_url, api).href }
-}
+```powershell
+npm run db:migrate
+npm run build
+npm start
 ```
 
-Secara default backend mengizinkan origin React `http://localhost:5173`. Sesuaikan `FRONTEND_ORIGIN` di `.env` jika origin yang dipakai Senna berbeda, lalu mulai ulang backend. Frontend meminta token saat pengguna login. Password admin dan `TOKEN_SECRET` hanya disiapkan di sisi server/pengelola.
+Alternatif untuk pengembangan setelah `.env` dan migrasi siap: `npm run dev`. Untuk database development baru, `npm run seed:v2` setelah migrasi menambah 12 data sintetis, melewati ID seed yang sudah ada. Tidak wajib dijalankan pada demo yang sudah terisi. Seed bukan backup foto.
 
-Pesan kesalahan berbentuk `{"error":"..."}`. Status `400` menandai form tidak lengkap, `401` meminta login ulang, `403` menandai akses khusus admin, `413` menandai ukuran file melebihi batas, dan `415` menandai gambar atau jenis request tidak didukung. Status `404` berarti barang/foto tidak ditemukan.
+Jika password perlu diganti, hentikan server, jalankan `npm run setup -- --rotate`, simpan password baru, kemudian mulai ulang server dan login ulang. Rotasi memperbarui hash password dan kunci JWT, bukan data barang.
 
-## Integrasi database untuk Rifki
+## REST API aktif
 
-Isi `DATABASE_URL` di `.env` untuk menggunakan server PostgreSQL tim. Bila diset, semua operasi baru menggunakan database itu. Data demo PGlite tetap berada di folder lokalnya.
+Acuan lengkap: [API Contract v2](../docs/API_CONTRACT_V2.md).
 
-- `db/schema.sql` mendefinisikan skema contoh bernama `findit_upload`. Pada startup, akun database memerlukan izin membuat skema dan tabel contoh. Kategori, barang, dan referensi fotonya ditulis dalam satu perintah SQL.
-- `src/store.ts` menghubungkan form dengan tabel `categories`, `items`, dan `item_images`. Kolom `item_images.item_id` menghubungkan foto dengan barang. Kolom `item_images.image_url` berisi path relatif seperti `/uploads/items/<uuid>.webp`. Sesuaikan pemetaan di sini jika database tim sudah mempunyai tabel sendiri.
-- `src/auth.ts` menyediakan satu akun admin untuk demo mandiri. Ketika autentikasi tim tersedia, gunakan middleware role admin tim pada route upload dan sesuaikan `created_by` dengan ID pengguna tim.
-- `src/photo.ts` memeriksa isi gambar, menyesuaikan orientasi, mengecilkan sisi terpanjang hingga 2.048 piksel jika diperlukan, dan menyimpan WebP baru dengan nama UUID. Metadata EXIF terhapus saat konversi. Endpoint ini hanya untuk foto barang yang layak tampil di katalog. Bukti kepemilikan dan foto serah terima memerlukan penyimpanan privat tersendiri.
+| Method dan path | Akses / fungsi |
+|---|---|
+| `POST /api/auth/login` | Login, JWT |
+| `GET /api/items`, `GET /api/items/search` | Katalog publik, filter, sorting, pagination |
+| `GET /api/items/:id` | Detail publik |
+| `GET /api/categories` | Kategori publik |
+| `GET /api/admin/items`, `GET /api/admin/items/:id` | Admin, semua status |
+| `GET /api/admin/tags` | Admin, daftar tag |
+| `GET /api/admin/dashboard/summary` | Admin, agregasi dan aktivitas |
+| `POST /api/items` | Admin, buat laporan REPORTED |
+| `PATCH /api/items/:id` | Admin, edit metadata/foto pada REPORTED atau AVAILABLE |
+| `PATCH /api/items/:id/verify` | Admin, APPROVE atau REJECT |
+| `POST /api/items/:id/claim` | Admin, serah-terima AVAILABLE menjadi RETURNED |
+| `DELETE /api/items/:id` | Admin, arsip RETURNED atau REJECTED |
+| `POST /api/admin/import` | Admin, impor historis |
+| `GET /uploads/items/:filename` | Foto katalog WebP |
 
-Pada server tim, tetapkan `UPLOAD_DIR` ke direktori persisten agar foto tetap tersedia setelah redeploy. Cadangkan direktori tersebut bersama database. Saat koneksi database putus di tengah penulisan, backend memeriksa apakah barang sudah tersimpan sebelum menghapus foto. Jika database juga tidak bisa dihubungi untuk pemeriksaan itu, foto dipertahankan dan dapat dicocokkan kembali dengan referensi database setelah koneksi pulih.
+Request admin menggunakan `Authorization: Bearer <access_token>`. Login JSON berisi `username` dan `password`. Error JSON berbentuk `{"error":"..."}`. Input tidak valid: 400; token tidak sah/tidak tersedia: 401; barang tidak ditemukan atau tidak publik: 404; konflik status: 409. Batas upload dapat menghasilkan 413, format tidak didukung 415. Lihat kontrak untuk rincian.
 
-## Verifikasi
+## Upload dan workflow
 
-```sh
-npm test
-```
+Create memakai `multipart/form-data`: `name`, `category`, `found_location`, `floor` (1–11), `found_at` (YYYY-MM-DD), `description` opsional, `photo` wajib (JPEG/PNG/WebP maksimal 5 MiB), `tags` opsional (field teks JSON array, mis. `["hitam","tumbler"]`). Tag dinormalisasi dan dideduplikasi, maksimal 20 tag, masing-masing 60 karakter. Edit menggunakan multipart, foto opsional; `status` tidak diterima oleh PATCH metadata.
 
-Tes membuat penyimpanan sementara dan mencakup login, upload melalui HTTP, format asli, batas byte, kesalahan form, akses ke foto, pembersihan setelah penulisan database gagal, dan persistensi setelah koneksi dibuka kembali. Tes simulasi kegagalan database sengaja memicu respons 500. Untuk menguji dengan server PostgreSQL, arahkan `TEST_DATABASE_URL` ke database pengujian kosong khusus tes. Untuk menjalankan hasil kompilasi, gunakan `npm run build` lalu `npm start`.
+Verifikasi memakai JSON `{"action":"APPROVE"}` atau `{"action":"REJECT"}` dengan `note` opsional. Klaim memakai JSON dengan `claimant_name`, `claimant_contact` dan `proof_description` yang wajib diisi. Klaim bersamaan tidak boleh menghasilkan lebih dari satu klaim sah. Transisi status, klaim, dan log terkait dijaga dalam transaksi DB.
 
-### Edit dan arsip (v1.1)
+Sharp memvalidasi isi gambar, menyesuaikan orientasi, resize hingga sisi terpanjang 2048 px dan menghasilkan WebP. File menggunakan UUID di `uploads/items/`. Database menyimpan referensi URL relatif. File berada di luar transaksi SQL sehingga cleanup/rekonsiliasi dilakukan oleh backend sesuai hasil commit. Cadangkan database beserta storage foto; akses ke database saja tidak memulihkan foto yang tersimpan pada laptop lain.
 
-Admin Bearer: `PATCH /api/items/:id` menggunakan multipart/form-data, hanya field yang berubah (`status` AVAILABLE/RETURNED, `description` boleh kosong, `photo` opsional). `floor` wajib 1–11 jika dikirim. `DELETE /api/items/:id` mengarsipkan tanpa menghapus foto. Impor CSV historis tetap boleh tanpa lantai/foto. Lihat `../docs/API_CONTRACT.md`.
+Foto katalog bersifat publik melalui URL file, termasuk kemungkinan URL lama setelah arsip. Jangan unggah bukti identitas atau data pribadi ke storage katalog. Data pengambil tidak dikirim melalui API publik.
+
+## Postman
+
+Gunakan base URL `http://localhost:3000` dan token admin lokal. Collection `FindIt.postman_collection.json` berasal dari baseline; sesuaikan request dengan kontrak v2 sebelum menjalankannya. Setelah create, verifikasi APPROVE terlebih dahulu agar detail terlihat publik. Jangan mengekspor collection/environment dengan password atau token asli.
+
+## Pengujian
+
+Baca [panduan testing](../docs/TESTING_BACKEND.md) sebelum `npm test`. Database tes wajib terpisah karena schema aplikasi di-reset. Untuk inspeksi tanpa reset, `npm run build` dan `npm audit` tidak membutuhkan penghapusan data demo. Gunakan `npm run db:studio` hanya setelah memastikan target database yang benar.

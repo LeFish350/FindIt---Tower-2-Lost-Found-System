@@ -1,7 +1,9 @@
-import { HttpError } from './item.js'
+import { HttpError, ITEM_STATUSES } from './item.js'
 
 export const PUBLIC_STATUSES = ['AVAILABLE', 'RETURNED'] as const
-export const ALL_STATUSES = ['AVAILABLE', 'CLAIM_PENDING', 'APPROVED_FOR_PICKUP', 'RETURNED', 'ARCHIVED'] as const
+export const SORT_BY = ['newest', 'oldest', 'name_asc'] as const
+export type SortBy = (typeof SORT_BY)[number]
+export const ALL_STATUSES = ITEM_STATUSES
 
 export interface ListParams {
   keyword?: string
@@ -11,11 +13,12 @@ export interface ListParams {
   date_from?: string
   date_to?: string
   status?: string
+  sortBy?: SortBy
   page: number
   limit: number
 }
 
-const known = ['keyword', 'category', 'floor', 'location', 'date_from', 'date_to', 'status', 'page', 'limit']
+const known = ['keyword', 'category', 'floor', 'location', 'date_from', 'date_to', 'status', 'sortBy', 'page', 'limit']
 
 function text(query: Record<string, unknown>, key: string, max: number): string | undefined {
   const value = query[key]
@@ -56,6 +59,10 @@ export function parseListQuery(query: Record<string, unknown>, admin: boolean): 
   if (status !== undefined && !allowed.includes(status)) {
     throw new HttpError(400, `Status harus salah satu dari: ${allowed.join(', ')}.`)
   }
+  const sortBy = text(query, 'sortBy', 20)
+  if (sortBy !== undefined && !(SORT_BY as readonly string[]).includes(sortBy)) {
+    throw new HttpError(400, `sortBy harus salah satu dari: ${SORT_BY.join(', ')}.`)
+  }
   const date_from = date(query, 'date_from')
   const date_to = date(query, 'date_to')
   if (date_from && date_to && date_from > date_to) {
@@ -69,6 +76,7 @@ export function parseListQuery(query: Record<string, unknown>, admin: boolean): 
     date_from,
     date_to,
     status,
+    ...(sortBy ? { sortBy: sortBy as SortBy } : {}),
     page: integer(query, 'page', 1, 1_000_000) ?? 1,
     limit: integer(query, 'limit', 1, 100) ?? 12
   }

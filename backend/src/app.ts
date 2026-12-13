@@ -3,15 +3,21 @@ import express, { type ErrorRequestHandler } from 'express'
 import cors from 'cors'
 import { rateLimit } from 'express-rate-limit'
 import { createAuth } from './auth.js'
-import { HttpError, parseNewItem, parseItemPatch } from './item.js'
+import { HttpError, parseNewItem, parseItemPatch, parseVerify, parseClaim } from './item.js'
 import { parseImport } from './csv.js'
-import { parseListQuery } from './query.js'
+import { parseListQuery, PUBLIC_STATUSES } from './query.js'
 import { openPhotoStorage, receivePhoto, receiveOptionalPhoto } from './photo.js'
 import type { ItemStore } from './store.js'
 
 const uuid = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}'
 const itemId = new RegExp('^' + uuid + '$', 'i')
 const photoPath = new RegExp('^/' + uuid + '\\.webp$')
+
+const idParam = (value: unknown): string => {
+  const id = String(value)
+  if (!itemId.test(id)) throw new HttpError(404, 'Barang tidak ditemukan.')
+  return id
+}
 
 export async function createApp(store: ItemStore) {
   const storage = await openPhotoStorage(process.env.UPLOAD_DIR)
@@ -59,6 +65,35 @@ export async function createApp(store: ItemStore) {
 
   app.get('/api/admin/items', requireAdmin, async (req, res) => {
     res.json(await store.list(parseListQuery(req.query, true), true))
+  })
+
+  app.get('/api/admin/tags', requireAdmin, async (_req, res) => {
+    res.json({ data: await store.adminTags() })
+  })
+
+  // Detail internal: semua status, termasuk REPORTED/REJECTED/ARCHIVED.
+  app.get('/api/admin/items/:id', requireAdmin, async (req, res) => {
+    const item = await store.get(idParam(req.params.id))
+    if (!item) throw new HttpError(404, 'Barang tidak ditemukan.')
+    res.json(item)
+  })
+
+  app.get('/api/admin/dashboard/summary', requireAdmin, async (_req, res) => {
+    res.set('Cache-Control', 'no-store').json(await store.dashboard())
+  })
+
+  app.patch('/api/items/:id/verify', requireAdmin, express.json({ limit: '8kb' }), async (req, res) => {
+    const id = idParam(req.params.id)
+    const item = await store.verify(id, parseVerify(req.body), res.locals.admin)
+    if (!item) throw new HttpError(404, 'Barang tidak ditemukan.')
+    res.json(item)
+  })
+
+  app.post('/api/items/:id/claim', requireAdmin, express.json({ limit: '8kb' }), async (req, res) => {
+    const id = idParam(req.params.id)
+    const item = await store.claim(id, parseClaim(req.body), res.locals.admin)
+    if (!item) throw new HttpError(404, 'Barang tidak ditemukan.')
+    res.json(item)
   })
 
   app.patch('/api/items/:id', requireAdmin, receiveOptionalPhoto, async (req, res) => {
@@ -123,8 +158,10 @@ export async function createApp(store: ItemStore) {
   app.get('/api/items/:id', async (req, res) => {
     if (!itemId.test(req.params.id)) throw new HttpError(404, 'Barang tidak ditemukan.')
     const item = await store.get(req.params.id)
-    // Barang yang diarsipkan tidak tampil di detail publik (API_CONTRACT bagian 6).
-    if (!item || item.status === 'ARCHIVED') throw new HttpError(404, 'Barang tidak ditemukan.')
+    // Detail publik hanya untuk status publik (allowlist AVAILABLE/RETURNED).
+    if (!item || !(PUBLIC_STATUSES as readonly string[]).includes(item.status)) {
+      throw new HttpError(404, 'Barang tidak ditemukan.')
+    }
     res.json(item)
   })
 

@@ -1,7 +1,7 @@
 // =====================================================================
 // components/ItemCard.tsx
 // Komponen card barang temuan reusable bergaya mini browser window.
-// Dapat dipakai di Home, Catalog, maupun halaman lain (dengan footer custom).
+// API Contract v2.0.
 // =====================================================================
 import type { ReactNode } from "react";
 import { Link } from "react-router-dom";
@@ -18,8 +18,9 @@ export interface ItemCardProps {
 }
 
 const STATUS_LABELS: Record<string, string> = {
+  REPORTED: "Menunggu Verifikasi",
   AVAILABLE: "Belum Diambil",
-  CLAIM_PENDING: "Proses Klaim",
+  REJECTED: "Ditolak",
   RETURNED: "Sudah Diambil",
   ARCHIVED: "Diarsipkan",
 };
@@ -58,6 +59,20 @@ export function ItemCard({
 
         <h3 className="item-title">{item.name}</h3>
         {item.description && <p className="item-desc">{item.description}</p>}
+
+        {item.tags && item.tags.length > 0 && (
+          <div className="my-2 flex flex-wrap gap-1.5" aria-label="Tag barang">
+            {item.tags.map((tag) => (
+              <span
+                key={tag}
+                className="inline-block border border-black bg-[#FEF08A] px-2 py-0.5 text-xs font-bold text-black"
+              >
+                #{tag}
+              </span>
+            ))}
+          </div>
+        )}
+
         <p className="item-info">
           Lokasi: {item.found_location}
           {item.floor ? ` (Lantai ${item.floor})` : ""}

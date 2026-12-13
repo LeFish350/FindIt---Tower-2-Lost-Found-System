@@ -87,11 +87,12 @@ describe('Upload foto FindIt', () => {
       assert.equal(item.name, meta.name)
       assert.equal(item.floor, 7)
       assert.equal(item.description, 'Tutup abu-abu')
-      assert.equal(item.status, 'AVAILABLE')
+      assert.equal(item.status, 'REPORTED') // v2: laporan baru menunggu verifikasi
+      assert.deepEqual(item.tags, [])
       assert.equal(response.headers.get('location'), '/api/items/' + item.id)
       assert.match(item.image_url, /^\/uploads\/items\/[a-f0-9-]{36}\.webp$/)
       assert.notEqual(item.image_url, saved?.image_url)
-      assert.deepEqual(await (await fetch(base + '/api/items/' + item.id)).json(), item)
+      assert.deepEqual(await (await fetch(base + '/api/admin/items/' + item.id, { headers: { Authorization: 'Bearer ' + token } })).json(), item)
       const asset = await fetch(base + item.image_url)
       assert.equal(asset.status, 200)
       assert.equal(asset.headers.get('content-type'), 'image/webp')
@@ -142,7 +143,7 @@ describe('Upload foto FindIt', () => {
     const item = await r.json()
     assert.equal(item.description, '')
     assert.equal(item.floor, 7)
-    assert.deepEqual(await (await fetch(base + '/api/items/' + item.id)).json(), item)
+    assert.deepEqual(await (await fetch(base + '/api/admin/items/' + item.id, { headers: { Authorization: 'Bearer ' + token } })).json(), item)
   })
 
   it('membatasi akses file publik ke foto katalog', async () => {
