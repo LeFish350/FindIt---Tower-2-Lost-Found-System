@@ -1,6 +1,7 @@
 // =====================================================================
 // pages/ItemDetail.tsx
 // Halaman Detail Barang Temuan (/items/:id).
+// API Contract v2.0.
 // =====================================================================
 import { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
@@ -9,8 +10,9 @@ import { getItemDetail } from "../services/itemService";
 import type { PublicItem } from "../types";
 
 const STATUS_LABELS: Record<string, string> = {
+  REPORTED: "Menunggu Verifikasi",
   AVAILABLE: "Belum Diambil",
-  CLAIM_PENDING: "Proses Klaim",
+  REJECTED: "Ditolak",
   RETURNED: "Sudah Diambil",
   ARCHIVED: "Diarsipkan",
 };
@@ -113,6 +115,22 @@ export default function ItemDetail() {
 
                 {item.description && (
                   <p className="detail-description">{item.description}</p>
+                )}
+
+                {item.tags && item.tags.length > 0 && (
+                  <div
+                    className="mb-4 flex flex-wrap gap-2"
+                    aria-label="Tag ciri barang"
+                  >
+                    {item.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="inline-block border-2 border-black bg-[#FEF08A] px-2.5 py-0.5 text-xs font-bold text-black shadow-[2px_2px_0px_#000]"
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                  </div>
                 )}
 
                 <dl className="detail-meta-list">
