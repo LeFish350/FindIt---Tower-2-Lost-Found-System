@@ -13,6 +13,7 @@ import Catalog from "./pages/Catalog";
 import Home from "./pages/Home";
 import ItemDetail from "./pages/ItemDetail";
 import "./styles/public.css";
+import "./styles/admin.css";
 
 export default function App() {
   return (

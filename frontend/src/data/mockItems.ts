@@ -3,6 +3,7 @@
 // Data dummy barang temuan Tower 2 ITS (API Contract v2.0).
 // =====================================================================
 import type {
+  DashboardLogItem,
   DashboardSummaryResponse,
   ItemListResponse,
   ItemQuery,
@@ -41,7 +42,7 @@ const SYNONYM_MAP: Record<string, string[]> = {
   almet: ["almamater", "jaket"],
 };
 
-export const MOCK_ITEMS: PublicItem[] = [
+const SEED_ITEMS: PublicItem[] = [
   {
     id: "00000000-0000-4000-8000-000000000001",
     name: "Tumbler Powcan 720 Ml",
@@ -80,6 +81,77 @@ export const MOCK_ITEMS: PublicItem[] = [
     tags: ["jaket", "hitam", "lab-soc"],
   },
 ];
+
+// ---------------------------------------------------------------------
+// Penyimpanan mock
+// Mode demo memakai sessionStorage agar barang yang ditambahkan admin
+// tidak hilang saat halaman di-refresh. Data tetap terpisah per tab dan
+// kembali ke data awal saat tab ditutup.
+// ---------------------------------------------------------------------
+const MOCK_STORAGE_KEY = "findit:mock-store:v2";
+const MAX_MOCK_LOGS = 50;
+
+interface MockStore {
+  items: PublicItem[];
+  logs: DashboardLogItem[];
+}
+
+function cloneSeedItems(): PublicItem[] {
+  return SEED_ITEMS.map((item) => ({ ...item, tags: [...item.tags] }));
+}
+
+function readMockStore(): MockStore {
+  if (typeof window !== "undefined") {
+    try {
+      const raw = window.sessionStorage.getItem(MOCK_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw) as Partial<MockStore>;
+        if (Array.isArray(parsed.items) && Array.isArray(parsed.logs)) {
+          return { items: parsed.items, logs: parsed.logs };
+        }
+      }
+    } catch {
+      // Data rusak atau storage diblokir: pakai data awal.
+    }
+  }
+  return { items: cloneSeedItems(), logs: [] };
+}
+
+const mockStore = readMockStore();
+
+export const MOCK_ITEMS: PublicItem[] = mockStore.items;
+
+function persistMockStore(): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.sessionStorage.setItem(
+      MOCK_STORAGE_KEY,
+      JSON.stringify(mockStore),
+    );
+  } catch {
+    // Mode privat / kuota penuh: mock tetap berjalan in-memory.
+  }
+}
+
+function recordMockLog(
+  item: PublicItem,
+  action: string,
+  statusFrom: string | null,
+  statusTo: string | null,
+): void {
+  mockStore.logs.unshift({
+    id: crypto.randomUUID(),
+    item_id: item.id,
+    item_name: item.name,
+    action,
+    status_from: statusFrom,
+    status_to: statusTo,
+    created_at: new Date().toISOString(),
+  });
+  if (mockStore.logs.length > MAX_MOCK_LOGS) {
+    mockStore.logs.length = MAX_MOCK_LOGS;
+  }
+}
 
 function expandKeywords(rawKeyword: string): string[] {
   const normalized = rawKeyword.trim().toLowerCase();
@@ -234,6 +306,8 @@ export function createMockItem(input: {
     image_url: input.image_url,
   };
   MOCK_ITEMS.unshift(created);
+  recordMockLog(created, "ITEM_CREATED", null, "REPORTED");
+  persistMockStore();
   return created;
 }
 
@@ -243,8 +317,35 @@ export function updateMockItem(
 ): PublicItem | undefined {
   const idx = MOCK_ITEMS.findIndex((item) => item.id === id);
   if (idx === -1) return undefined;
-  MOCK_ITEMS[idx] = { ...MOCK_ITEMS[idx], ...patch };
-  return MOCK_ITEMS[idx];
+
+  const previous = MOCK_ITEMS[idx];
+  const updated = { ...previous, ...patch };
+  MOCK_ITEMS[idx] = updated;
+
+  // Arsip ulang bersifat idempoten: jangan tulis log duplikat.
+  if (previous.status === "ARCHIVED" && updated.status === "ARCHIVED") {
+    persistMockStore();
+    return updated;
+  }
+
+  if (previous.status !== updated.status) {
+    const action =
+      updated.status === "AVAILABLE"
+        ? "ITEM_VERIFIED"
+        : updated.status === "REJECTED"
+          ? "ITEM_REJECTED"
+          : updated.status === "RETURNED"
+            ? "ITEM_RETURNED"
+            : updated.status === "ARCHIVED"
+              ? "ITEM_ARCHIVED"
+              : "ITEM_UPDATED";
+    recordMockLog(updated, action, previous.status, updated.status);
+  } else {
+    recordMockLog(updated, "ITEM_UPDATED", previous.status, updated.status);
+  }
+
+  persistMockStore();
+  return updated;
 }
 
 export function getMockDashboardSummary(): DashboardSummaryResponse {
@@ -269,6 +370,6 @@ export function getMockDashboardSummary(): DashboardSummaryResponse {
       category,
       count,
     })),
-    recent_logs: [],
+    recent_logs: mockStore.logs.slice(0, 10),
   };
 }

@@ -15,6 +15,9 @@ export type { ItemCardProps } from "./ItemCard";
 
 export { default as ItemThumbnail } from "./ItemThumbnail";
 
+export { Modal } from "./Modal";
+export type { ModalProps } from "./Modal";
+
 export { Navbar } from "./Navbar";
 export type { NavbarItem, NavbarProps } from "./Navbar";
 
@@ -24,3 +27,9 @@ export { default as PublicNavbar } from "./PublicNavbar";
 
 export { SearchBar } from "./SearchBar";
 export type { SearchBarProps } from "./SearchBar";
+
+export { StatusBadge } from "./StatusBadge";
+export type { StatusBadgeProps } from "./StatusBadge";
+
+export { TagInput } from "./TagInput";
+export type { TagInputProps } from "./TagInput";
