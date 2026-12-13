@@ -29,6 +29,8 @@ model Item {
   foundLocation String     @map("found_location")
   floor         Int?       @db.SmallInt
   foundAt       DateTime   @map("found_at") @db.Date
+  /// Allowed values: REPORTED, AVAILABLE, REJECTED, RETURNED, ARCHIVED (SQL CHECK).
+  /// Workflow create must explicitly use REPORTED; legacy import supplies its own status.
   status        String     @default("AVAILABLE")
   createdBy     String     @map("created_by")
   createdAt     DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
