@@ -1,16 +1,26 @@
 // =====================================================================
 // services/itemService.ts
 // Layer komunikasi data barang untuk halaman publik & admin.
-// Otomatis beralih antara mock data dan backend API via USE_MOCK.
+// API Contract v2.0 (Sprint Brief Compliance).
 // =====================================================================
 import {
   CATEGORIES,
+  MOCK_TAGS,
   createMockItem,
+  getMockDashboardSummary,
   getMockItemById,
   queryMockItems,
   updateMockItem,
 } from "../data/mockItems";
-import type { ItemListResponse, ItemQuery, PublicItem } from "../types";
+import type {
+  ClaimItemPayload,
+  DashboardSummaryResponse,
+  ItemListResponse,
+  ItemQuery,
+  ItemStatus,
+  PublicItem,
+  VerifyItemPayload,
+} from "../types";
 import { ApiError, USE_MOCK, authRequest, request, toQueryString } from "./api";
 
 function hasActiveFilter(query: ItemQuery): boolean {
@@ -21,7 +31,8 @@ function hasActiveFilter(query: ItemQuery): boolean {
       query.location?.trim() ||
       query.date_from ||
       query.date_to ||
-      query.status,
+      query.status ||
+      query.sortBy,
   );
 }
 
@@ -84,19 +95,10 @@ export async function getAdminItemById(
     return found;
   }
 
-  try {
-    return await getItemDetail(id, signal);
-  } catch (err) {
-    if (err instanceof ApiError && err.status === 404) {
-      const archived = await getAdminItems(
-        { status: "ARCHIVED", limit: 100 },
-        signal,
-      );
-      const match = archived.data.find((item) => item.id === id);
-      if (match) return match;
-    }
-    throw err;
-  }
+  return authRequest<PublicItem>(
+    `/api/admin/items/${encodeURIComponent(id)}`,
+    { signal },
+  );
 }
 
 export async function createItem(formData: FormData): Promise<PublicItem> {
@@ -105,6 +107,16 @@ export async function createItem(formData: FormData): Promise<PublicItem> {
     const photo = formData.get("photo");
     const imageUrl =
       photo instanceof File ? URL.createObjectURL(photo) : "";
+    let tags: string[] = [];
+    const rawTags = formData.get("tags");
+    if (typeof rawTags === "string" && rawTags.trim()) {
+      try {
+        const parsed = JSON.parse(rawTags);
+        if (Array.isArray(parsed)) tags = parsed.map(String);
+      } catch {
+        /* abaikan malformed di mock */
+      }
+    }
     return createMockItem({
       name: String(formData.get("name") ?? ""),
       category: String(formData.get("category") ?? ""),
@@ -113,6 +125,7 @@ export async function createItem(formData: FormData): Promise<PublicItem> {
       floor: formData.get("floor") ? Number(formData.get("floor")) : null,
       found_at: String(formData.get("found_at") ?? ""),
       image_url: imageUrl,
+      tags,
     });
   }
 
@@ -130,8 +143,8 @@ export async function updateItem(
     await new Promise((resolve) => setTimeout(resolve, 200));
     const current = getMockItemById(id, true);
     if (!current) throw new ApiError(404, "Barang tidak ditemukan.");
-    if (current.status === "ARCHIVED") {
-      throw new ApiError(409, "Barang yang sudah diarsipkan tidak dapat diedit.");
+    if (current.status !== "REPORTED" && current.status !== "AVAILABLE") {
+      throw new ApiError(409, "Status barang saat ini tidak dapat diedit.");
     }
     const patch: Partial<Omit<PublicItem, "id">> = {};
     if (formData.has("name")) patch.name = String(formData.get("name"));
@@ -145,7 +158,15 @@ export async function updateItem(
       patch.floor = Number(formData.get("floor")) || null;
     if (formData.has("found_at"))
       patch.found_at = String(formData.get("found_at"));
-    if (formData.has("status")) patch.status = String(formData.get("status"));
+    if (formData.has("tags")) {
+      const rawTags = String(formData.get("tags"));
+      try {
+        const parsed = JSON.parse(rawTags);
+        if (Array.isArray(parsed)) patch.tags = parsed.map(String);
+      } catch {
+        /* abaikan */
+      }
+    }
     const photo = formData.get("photo");
     if (photo instanceof File) {
       patch.image_url = URL.createObjectURL(photo);
@@ -159,12 +180,72 @@ export async function updateItem(
   });
 }
 
+export async function verifyItem(
+  id: string,
+  payload: VerifyItemPayload,
+): Promise<PublicItem> {
+  if (USE_MOCK) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const current = getMockItemById(id, true);
+    if (!current) throw new ApiError(404, "Barang tidak ditemukan.");
+    if (current.status !== "REPORTED") {
+      throw new ApiError(409, "Hanya barang REPORTED yang dapat diverifikasi.");
+    }
+    const nextStatus: ItemStatus =
+      payload.action === "APPROVE" ? "AVAILABLE" : "REJECTED";
+    return updateMockItem(id, { status: nextStatus })!;
+  }
+
+  return authRequest<PublicItem>(
+    `/api/items/${encodeURIComponent(id)}/verify`,
+    {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
+export async function claimItem(
+  id: string,
+  payload: ClaimItemPayload,
+): Promise<PublicItem> {
+  if (USE_MOCK) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    const current = getMockItemById(id, true);
+    if (!current) throw new ApiError(404, "Barang tidak ditemukan.");
+    if (current.status !== "AVAILABLE") {
+      throw new ApiError(409, "Barang tidak tersedia untuk diserahkan.");
+    }
+    return updateMockItem(id, { status: "RETURNED" })!;
+  }
+
+  return authRequest<PublicItem>(
+    `/api/items/${encodeURIComponent(id)}/claim`,
+    {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    },
+  );
+}
+
 export async function archiveItem(id: string): Promise<PublicItem> {
   if (USE_MOCK) {
     await new Promise((resolve) => setTimeout(resolve, 150));
-    const updated = updateMockItem(id, { status: "ARCHIVED" });
-    if (!updated) throw new ApiError(404, "Barang tidak ditemukan.");
-    return updated;
+    const current = getMockItemById(id, true);
+    if (!current) throw new ApiError(404, "Barang tidak ditemukan.");
+    if (
+      current.status !== "RETURNED" &&
+      current.status !== "REJECTED" &&
+      current.status !== "ARCHIVED"
+    ) {
+      throw new ApiError(
+        409,
+        "Hanya barang RETURNED atau REJECTED yang dapat diarsipkan.",
+      );
+    }
+    return updateMockItem(id, { status: "ARCHIVED" })!;
   }
 
   return authRequest<PublicItem>(`/api/items/${encodeURIComponent(id)}`, {
@@ -182,4 +263,26 @@ export async function getCategories(signal?: AbortSignal): Promise<string[]> {
   } catch {
     return CATEGORIES;
   }
+}
+
+export async function getAdminTags(signal?: AbortSignal): Promise<string[]> {
+  if (USE_MOCK) {
+    return MOCK_TAGS;
+  }
+  const res = await authRequest<{ data: string[] }>("/api/admin/tags", {
+    signal,
+  });
+  return res.data ?? [];
+}
+
+export async function getDashboardSummary(
+  signal?: AbortSignal,
+): Promise<DashboardSummaryResponse> {
+  if (USE_MOCK) {
+    await new Promise((resolve) => setTimeout(resolve, 150));
+    return getMockDashboardSummary();
+  }
+  return authRequest<DashboardSummaryResponse>("/api/admin/dashboard/summary", {
+    signal,
+  });
 }
