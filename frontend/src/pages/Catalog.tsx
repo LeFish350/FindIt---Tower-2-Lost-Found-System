@@ -1,7 +1,7 @@
 // =====================================================================
 // pages/Catalog.tsx
-// Halaman Katalog Barang (/items) dengan Smart Search (debounce 500ms)
-// dan filter opsional lantai, rentang tanggal, serta status.
+// Halaman Katalog Barang (/items) dengan Smart Search (debounce 500ms),
+// filter opsional, dan pengurutan (sortBy) | API Contract v2.0.
 // =====================================================================
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router-dom";
@@ -15,38 +15,50 @@ import {
 import { CATEGORIES } from "../data/mockItems";
 import { useDebounce } from "../hooks/useDebounce";
 import { getCatalogItems, getCategories } from "../services/itemService";
-import type { Pagination, PublicItem } from "../types";
+import type { ItemSortBy, Pagination, PublicItem } from "../types";
 
 const FLOORS = Array.from({ length: 11 }, (_, idx) => idx + 1);
+
+const VALID_SORT_BY: ItemSortBy[] = ["newest", "oldest", "name_asc"];
+
+function parseSortBy(raw: string | null): ItemSortBy | "" {
+  if (raw && VALID_SORT_BY.includes(raw as ItemSortBy)) {
+    return raw as ItemSortBy;
+  }
+  return "";
+}
 
 export default function Catalog() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [keywordInput, setKeywordInput] = useState(
-    searchParams.get("keyword") ?? ""
+    searchParams.get("keyword") ?? "",
   );
   const debouncedKeyword = useDebounce(keywordInput, 500);
 
   const [categories, setCategories] = useState<string[]>(CATEGORIES);
   const [category, setCategory] = useState(
-    searchParams.get("category") ?? ""
+    searchParams.get("category") ?? "",
+  );
+  const [sortBy, setSortBy] = useState<ItemSortBy | "">(
+    parseSortBy(searchParams.get("sortBy")),
   );
   const [floor, setFloor] = useState(searchParams.get("floor") ?? "");
   const [dateFrom, setDateFrom] = useState(
-    searchParams.get("date_from") ?? ""
+    searchParams.get("date_from") ?? "",
   );
   const [dateTo, setDateTo] = useState(searchParams.get("date_to") ?? "");
   const [status, setStatus] = useState(searchParams.get("status") ?? "");
   const [page, setPage] = useState(
-    Math.max(1, Number(searchParams.get("page") ?? "1") || 1)
+    Math.max(1, Number(searchParams.get("page") ?? "1") || 1),
   );
   const [showAdvanced, setShowAdvanced] = useState(
     Boolean(
       searchParams.get("floor") ||
         searchParams.get("date_from") ||
         searchParams.get("date_to") ||
-        searchParams.get("status")
-    )
+        searchParams.get("status"),
+    ),
   );
 
   const [items, setItems] = useState<PublicItem[]>([]);
@@ -75,6 +87,7 @@ export default function Catalog() {
       nextParams.set("keyword", debouncedKeyword.trim());
     }
     if (category) nextParams.set("category", category);
+    if (sortBy) nextParams.set("sortBy", sortBy);
     if (floor) nextParams.set("floor", floor);
     if (dateFrom) nextParams.set("date_from", dateFrom);
     if (dateTo) nextParams.set("date_to", dateTo);
@@ -85,6 +98,7 @@ export default function Catalog() {
   }, [
     debouncedKeyword,
     category,
+    sortBy,
     floor,
     dateFrom,
     dateTo,
@@ -106,6 +120,7 @@ export default function Catalog() {
           {
             keyword: debouncedKeyword.trim() || undefined,
             category: category || undefined,
+            sortBy: sortBy || undefined,
             floor: floor ? Number(floor) : undefined,
             date_from: dateFrom || undefined,
             date_to: dateTo || undefined,
@@ -113,7 +128,7 @@ export default function Catalog() {
             page,
             limit: 6,
           },
-          controller.signal
+          controller.signal,
         );
         if (isMounted) {
           setItems(res.data);
@@ -125,7 +140,7 @@ export default function Catalog() {
           setErrorMsg(
             err instanceof Error
               ? err.message
-              : "Terjadi kesalahan saat memuat katalog barang."
+              : "Terjadi kesalahan saat memuat katalog barang.",
           );
         }
       } finally {
@@ -140,11 +155,21 @@ export default function Catalog() {
       isMounted = false;
       controller.abort();
     };
-  }, [debouncedKeyword, category, floor, dateFrom, dateTo, status, page]);
+  }, [
+    debouncedKeyword,
+    category,
+    sortBy,
+    floor,
+    dateFrom,
+    dateTo,
+    status,
+    page,
+  ]);
 
   const handleResetFilters = () => {
     setKeywordInput("");
     setCategory("");
+    setSortBy("");
     setFloor("");
     setDateFrom("");
     setDateTo("");
@@ -153,7 +178,13 @@ export default function Catalog() {
   };
 
   const hasActiveFilter = Boolean(
-    keywordInput.trim() || category || floor || dateFrom || dateTo || status
+    keywordInput.trim() ||
+      category ||
+      sortBy ||
+      floor ||
+      dateFrom ||
+      dateTo ||
+      status,
   );
 
   return (
@@ -176,7 +207,7 @@ export default function Catalog() {
               setKeywordInput(val);
               setPage(1);
             }}
-            placeholder="Cari nama barang, merek, warna, atau keterangan..."
+            placeholder="Cari nama barang, merek, warna, atau tag..."
             ariaLabel="Kata kunci pencarian"
             className="search-main-row"
           >
@@ -195,6 +226,21 @@ export default function Catalog() {
                   {cat}
                 </option>
               ))}
+            </select>
+
+            <select
+              className="select-field"
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as ItemSortBy | "");
+                setPage(1);
+              }}
+              aria-label="Urutkan barang"
+            >
+              <option value="">Urutkan: Default</option>
+              <option value="newest">Terbaru Ditemukan</option>
+              <option value="oldest">Terlama Ditemukan</option>
+              <option value="name_asc">Nama Barang (A-Z)</option>
             </select>
 
             <Button
