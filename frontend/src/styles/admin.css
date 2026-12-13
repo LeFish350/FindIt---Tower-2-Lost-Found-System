@@ -203,15 +203,40 @@
 }
 
 /* ---------------- Alur status & notice ---------------- */
-.workflow-strip {
+.workflow-diagram {
   display: flex;
-  align-items: center;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 0.45rem;
   padding: 0.65rem 0.85rem;
   margin-bottom: 1.1rem;
   background: var(--bg-window);
   border: 1.5px dashed var(--ink);
+}
+
+.workflow-lane {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.workflow-lane-branch {
+  position: relative;
+  padding-left: 1.4rem;
+}
+
+.workflow-branch-marker {
+  position: absolute;
+  left: 0.25rem;
+  top: -0.1rem;
+  font-weight: 800;
+  color: var(--ink-muted);
+}
+
+.workflow-branch-note {
+  font-size: 0.74rem;
+  font-style: italic;
+  color: var(--ink-muted);
 }
 
 .workflow-step {
@@ -565,6 +590,17 @@
   }
 }
 
+/* Form tambah/edit satu kolom di tablet & ponsel agar nyaman diisi. */
+@media (max-width: 768px) {
+  .admin-form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .admin-form-body {
+    padding: 1rem;
+  }
+}
+
 @media (max-width: 640px) {
   .modal-backdrop {
     padding: 0.5rem;
@@ -600,7 +636,12 @@
     font-size: 1.75rem;
   }
 
-  .workflow-strip {
+  .workflow-diagram {
     font-size: 0.8rem;
+  }
+
+  .workflow-branch-note {
+    flex-basis: 100%;
+    padding-left: 0.1rem;
   }
 }

@@ -404,17 +404,42 @@ export default function AdminItems() {
           </Button>
         </div>
 
-        <div className="workflow-strip" aria-label="Alur status barang">
-          {ITEM_STATUS_ORDER.map((status, index) => (
-            <span key={status} className="workflow-step">
-              <StatusBadge status={status} short />
-              {index < ITEM_STATUS_ORDER.length - 1 && (
-                <span className="workflow-arrow" aria-hidden="true">
-                  →
+        <div
+          className="workflow-diagram"
+          role="group"
+          aria-label="Alur status barang: Menunggu ke Tersedia, Diambil, lalu Arsip; atau Menunggu ditolak, lalu Arsip."
+        >
+          <div className="workflow-lane">
+            {(["REPORTED", "AVAILABLE", "RETURNED", "ARCHIVED"] as const).map(
+              (status, index, lane) => (
+                <span key={status} className="workflow-step">
+                  <StatusBadge status={status} short />
+                  {index < lane.length - 1 && (
+                    <span className="workflow-arrow" aria-hidden="true">
+                      →
+                    </span>
+                  )}
                 </span>
-              )}
+              ),
+            )}
+          </div>
+
+          <div className="workflow-lane workflow-lane-branch">
+            <span className="workflow-branch-marker" aria-hidden="true">
+              ↳
             </span>
-          ))}
+            {(["REJECTED", "ARCHIVED"] as const).map((status, index, lane) => (
+              <span key={status} className="workflow-step">
+                <StatusBadge status={status} short />
+                {index < lane.length - 1 && (
+                  <span className="workflow-arrow" aria-hidden="true">
+                    →
+                  </span>
+                )}
+              </span>
+            ))}
+            <span className="workflow-branch-note">jika laporan ditolak</span>
+          </div>
         </div>
 
         {notice && (
