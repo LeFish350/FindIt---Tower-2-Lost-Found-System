@@ -2,7 +2,7 @@
 
 **Deliverable:** Wireframe halaman detail barang, dashboard admin, dan pengelolaan barang  
 **PIC:** Senna & Wawa — Frontend Developer  
-**Versi:** v1.1 (Diselaraskan dengan Retro UI & Ruang Lingkup MVP)
+**Versi:** v1.1 (Diselaraskan dengan Retro UI)
 
 Wireframe ini adalah acuan implementasi komponen React setelah PR `style/retro-ui` di-merge ke `main`.
 
