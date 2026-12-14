@@ -87,6 +87,10 @@ Hanya `AVAILABLE` dan `RETURNED` terlihat di katalog/detail publik. Klaim merupa
 - [API Contract v2 — kontrak aktif](docs/API_CONTRACT_V2.md)
 - [Backend setup](backend/README.md) dan [Frontend setup](frontend/README.md)
 - [Pengujian backend dan integrasi](docs/TESTING_BACKEND.md)
+- [Bukti Skenario 1 — End-to-End Flow](docs/testing/01_E2E/)
+- [Bukti Skenario 2 — Positive & Negative Cases](docs/testing/02_Positive_Negative/)
+- [Bukti Skenario 3 — Dashboard & Pagination](docs/testing/03_Dashboard_Pagination/)
+- [Screenshot tambahan aplikasi](docs/testing/Tambahan/)
 - [API Contract lama](docs/API_CONTRACT.md) dan wireframe disimpan sebagai referensi historis, bukan spesifikasi v2.
 
 Hasil pengujian integrasi 14 Desember 2026: 62 tes otomatis backend lulus dan 37 pemeriksaan manual lulus. Build frontend/backend berhasil dan audit dependensi saat pengujian melaporkan 0 vulnerabilities. Ini bukan jaminan tidak adanya bug atau kerentanan.
