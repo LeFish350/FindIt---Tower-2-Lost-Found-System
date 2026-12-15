@@ -11,14 +11,17 @@ Final project Pemrograman Web. FindIt membantu mahasiswa mencari barang temuan d
 - PostgreSQL (Neon) melalui Prisma ORM, relasi many-to-many tag, transaksi status dan audit trail.
 - Upload foto menggunakan Multer dan Sharp dengan hasil WebP; frontend React, TypeScript, Vite, React Router dan Tailwind CSS v3.
 
-## Tim
+## Kelompok 11 - Pemrograman Web A
 
 | Anggota | Kontribusi |
 |---|---|
-| Mahrinza | Tech Lead & Backend Lead: arsitektur, kontrak API, fondasi Prisma/Neon, integrasi, code review dan pengujian |
-| Rifki | Backend & database: implementasi API v2, transaksi workflow, pencarian, filter, pengujian backend |
-| Nazwa | Frontend publik: beranda, katalog, pencarian, filter, service layer, Tailwind dan integrasi |
-| Senna | Frontend admin/detail: login, dashboard, form, verifikasi, klaim, arsip, UI dan dokumentasi |
+| Mahrinza (074) | Tech Lead & Backend Lead: arsitektur, kontrak API, fondasi Prisma/Neon, integrasi, code review dan pengujian |
+| Rifki (087) | Backend & database: implementasi API v2, transaksi workflow, pencarian, filter, pengujian backend |
+| Nazwa (018) | Frontend publik: beranda, katalog, pencarian, filter, service layer, Tailwind dan integrasi |
+| Senna (106) | Frontend admin/detail: login, dashboard, form, verifikasi, klaim, arsip, UI dan dokumentasi |
+
+## Link Powerpoint :
+[PPT FINAL PROJECT PEMWEB A - K11](https://canva.link/659f2tz7r4ilayg)
 
 ## Struktur repository
 
